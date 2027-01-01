@@ -1,0 +1,97 @@
+/* Tema Dynamax: noite e brasa, a partir das cores das artes dos monstros. */
+@font-face{font-family:Alegreya;font-weight:700;src:url(fonts/alegreya-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alegreya;font-weight:800;src:url(fonts/alegreya-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{
+  color-scheme:dark;
+  --noite:#11171a;
+  --g-papel:#1a2226;--g-papel2:#242e33;--g-linha:#37444a;--g-tinta:#efe9dc;--g-suave:#a8b3b2;
+  --g-acao:#ec8a3c;--g-acao-tinta:#1c1008;--g-acao-forte:#ffa75c;
+  --g-vida:#b83a2a;--g-energia:#2b7f9e;--g-exp:#5b8a3c;--g-ouro:#efc15a;--g-trilho:#0b0f11;
+  --g-bom:#7cc08a;--g-ruim:#ec7c68;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noite);color:var(--g-tinta);font:17px/1.5 "Alegreya Sans","Segoe UI",sans-serif;font-variant-numeric:lining-nums}
+h1,h2,h3,.marca{font-family:Alegreya,Georgia,serif;font-weight:800}
+a{color:#ffb273}a:hover{color:#ffd0a6}
+:focus-visible{outline:3px solid #ffd0a6;outline-offset:2px}
+.pular{position:absolute;left:-999px}.pular:focus{left:10px;top:10px;z-index:99;background:#fff;color:#000;padding:8px}
+input,select,textarea,button{font:inherit}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]),select,textarea{max-width:100%;background:#0e1315;color:var(--g-tinta);border:1px solid #52626a;border-radius:6px;padding:9px 11px;min-height:42px}
+input[type=submit],input[type=button],input[type=reset]{background:var(--g-acao);color:var(--g-acao-tinta);font-weight:700;border:0;border-radius:6px;padding:10px 16px;min-height:42px;cursor:pointer}
+input[type=reset]{background:var(--g-papel2);color:var(--g-tinta)}
+fieldset{border:1px solid var(--g-linha);border-radius:10px;background:var(--g-papel);padding:14px 16px;margin:0 0 14px;min-width:0}
+legend{padding:0 8px;font-weight:700}
+.aviso{background:#1d3525;color:#c9ecd0}.aviso.erro{background:#45201a;color:#ffd5cc}
+
+/* Topo com as barras sempre à vista */
+.hud{position:sticky;top:0;z-index:20;background:#0d1214;border-bottom:1px solid var(--g-linha)}
+.hud-dentro{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:20px}
+.marca{font-size:23px;color:var(--g-tinta)!important;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vitais{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:660px;margin-left:auto}
+.vital{display:flex;align-items:center;gap:7px}.vital .barra{flex:1;margin:0}.vital .ico{color:var(--g-suave)}
+.vital.hp .ico{color:#e2604d}.vital.en .ico{color:#57b3d3}.vital.xp .ico{color:#93c46f}
+.hud .ouro{display:flex;gap:6px;align-items:center}
+.quem{display:flex;align-items:center;gap:8px;color:var(--g-tinta)!important;text-decoration:none;white-space:nowrap}
+.quem img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+
+.mesa{max-width:1280px;margin:0 auto;padding:24px 20px 48px;display:grid;grid-template-columns:198px minmax(0,1fr) 216px;gap:26px;align-items:start}
+.mesa.sem-direita{grid-template-columns:198px minmax(0,1fr)}
+.titulo{font-size:32px;line-height:1.1;margin:0 0 16px}
+.nav h2{font:700 14px/1.2 "Alegreya Sans",sans-serif;color:var(--g-suave);margin:18px 0 4px 10px}.nav h2:first-child{margin-top:0}
+.nav ul{list-style:none;margin:0;padding:0}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:var(--g-tinta);text-decoration:none}
+.nav a:hover{background:var(--g-papel2)}
+.nav a .ico{color:var(--g-suave)}
+.nav a[aria-current]{background:var(--g-acao);color:var(--g-acao-tinta);font-weight:700}.nav a[aria-current] .ico{color:inherit}
+.conta{margin-left:auto;min-width:22px;text-align:center;padding:0 6px;border-radius:11px;background:#b83a2a;color:#fff;font-size:14px;font-weight:700}
+
+/* Módulos antigos dentro do tema */
+.lado #addin{background:var(--g-papel);border:1px solid var(--g-linha);border-radius:10px;padding:14px;margin-bottom:16px;font-size:16px}
+.lado h2{font-size:19px;margin:0 0 8px}
+.lado table{width:100%;border-collapse:collapse}.lado td{padding:2px 0}
+.lado form{display:flex;gap:6px;margin:10px 0 0}.lado select{flex:1;min-width:0}
+.lado a{text-decoration:none}
+
+/* Tabelas do jogo e do fórum */
+#forum-list,#table-list{width:100%;border-collapse:separate;border-spacing:0;background:var(--g-papel);border:1px solid var(--g-linha);border-radius:10px;margin:0 0 16px;overflow:hidden}
+#forum-list th,#table-list th{font-size:15px;color:var(--g-suave);padding:10px 14px;border-bottom:1px solid var(--g-linha);text-align:left}
+#forum-list td,#table-list td{padding:12px 14px;border-bottom:1px solid var(--g-linha);vertical-align:middle}
+#forum-list tr:last-child td{border-bottom:0}
+#forum-list form{margin:0}#forum-list textarea,#forum-list input[type=text]{width:100%}
+#forum-list-b{width:100%;margin-bottom:8px}
+.pagination{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;justify-content:flex-end}
+.pagination a,.pagination .current{min-width:36px;text-align:center;padding:5px 10px;border-radius:6px;background:var(--g-papel2);text-decoration:none}
+.pagination .current{background:var(--g-acao);color:var(--g-acao-tinta);font-weight:700}
+.rodape{max-width:1280px;margin:0 auto;padding:18px 20px 30px;color:var(--g-suave);font-size:15px;text-align:center;border-top:1px solid var(--g-linha)}
+.publico{max-width:1060px;margin:0 auto;padding:26px 20px 40px}
+.publico .painel{max-width:560px}.entrada .painel{max-width:none;margin:0}
+.atalho-celular{display:none}
+
+@media (max-width:1080px){
+  .mesa,.mesa.sem-direita{grid-template-columns:190px minmax(0,1fr)}
+  .lado{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+}
+@media (max-width:760px){
+  body{padding-bottom:66px}
+  .hud-dentro{flex-wrap:wrap;gap:8px 12px;padding:8px 12px}
+  .marca{flex:1;font-size:20px}
+  .vitais{order:5;flex-basis:100%;max-width:none;gap:8px}.vital{gap:4px}.barra span{font-size:12px}
+  .quem span{display:none}
+  .mesa,.mesa.sem-direita{display:block;padding:16px 12px 24px}
+  .titulo{font-size:27px;margin-bottom:12px}
+  .col1,.col2,.col3{padding:0!important}
+  .nav{display:none;position:fixed;inset:0 0 62px;z-index:30;background:#0d1214;overflow:auto;padding:20px 16px}
+  .menu-aberto .nav{display:block}.menu-aberto{overflow:hidden}
+  .nav a{padding:11px 10px;font-size:18px}
+  .lado{display:block;margin-top:20px}
+  .atalho-celular{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0d1214;border-top:1px solid var(--g-linha)}
+  .atalho-celular a,.atalho-celular button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:61px;background:none;border:0;color:var(--g-suave);font-size:14px;text-decoration:none;cursor:pointer}
+  .atalho-celular .ico{width:24px;height:24px}
+  .atalho-celular [aria-current],.menu-aberto .atalho-celular button{color:#ffb273}
+  #forum-list{display:block;overflow-x:auto}
+  #forum-list td,#forum-list th{padding:9px 8px}
+}
+
+.ouro,.valor,.barra span,.ficha-dados dd,.lado td{font-variant-numeric:lining-nums tabular-nums}

@@ -1,0 +1,18 @@
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?=e($config_name)?>: <?=PAGENAME?></title>
+<link rel="stylesheet" type="text/css" href="templates/layouts/width/<?=$setting->width?>.css" />
+<link rel="stylesheet" type="text/css" href="templates/layouts/2col-lsb-wohor.css" />
+<link rel="stylesheet" type="text/css" href="templates/themes/<?=$setting->theme?>/style.css" />
+<link rel="stylesheet" type="text/css" href="templates/game.css" />
+</head>
+<body>
+<div id="wrapper">
+<div id="header">
+<h1><center>
+<?=e($config_name)?>
+</center></h1>
+</div>
+<div class="colmask leftmenu"><div class="colleft"><div class="col1">

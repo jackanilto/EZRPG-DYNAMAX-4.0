@@ -1,0 +1,8 @@
+Options -Indexes
+<FilesMatch "(^\.|\.sql$|\.md$|\.log$|^error_log|\.bak$)">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(\.git|cron|tests|database)(/|$) - [F]
+</IfModule>
