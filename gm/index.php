@@ -8,10 +8,10 @@ $p = $db->row('select count(*) as n, coalesce(sum(`gold`),0) as gold, coalesce(s
 $m = $db->row('select count(*) as n, coalesce(sum(`kills`),0) as k, coalesce(sum(`deaths`),0) as d from `monsters`');
 $top = $db->execute('select `id`,`username`,`level`,`intelligence`,`kills`,`deaths` from `monsters` where `kills`+`deaths`>0 order by `kills`/(`kills`+`deaths`) desc, `kills` desc limit 5')->all();
 $new = $db->execute('select `id`,`username`,`level`,`registered` from `players` order by `registered` desc limit 5')->all();
-$last = (int)$db->getone("select max(cast(`value` as unsigned)) from `settings` where `name` like 'cron\\_last\\_%'");
+$last = (int)$db->getone("select max(cast(`value` as unsigned)) from `settings` where `name` in ('cron_last_vida','cron_last_energia')");
 $num = function ($label, $v) { return '<div><b>' . number_format((float)$v, 0, ',', '.') . '</b><span>' . $label . '</span></div>'; };
 include './header.php';
-if (!$last) echo '<div class="aviso erro">Nenhuma tarefa automática rodou ainda, então vida e energia não voltam sozinhas. <a href="pages.php#cron">Configurar</a></div>';
+if (!$last) echo '<div class="aviso erro">As tarefas de vida e energia ainda não rodaram, então elas só voltam na virada do dia. <a href="pages.php#cron">Configurar</a></div>';
 ?>
 <section class="caixa"><h2>Jogadores</h2><div class="numeros">
 <?= $num('cadastrados', $p['n']) . $num('novos em 24 horas', $p['novos']) . $num('ativos em 24 horas', $p['ativos']) . $num('maior nível', $p['lv']) . $num('nível médio', $p['av']) . $num('sem vida agora', $p['caidos']) . $num('banidos', $p['ban']) ?>

@@ -15,4 +15,4 @@ $config_name     = 'RPG DynaMax';
 
 if (is_file(__DIR__ . '/config.local.php')) require __DIR__ . '/config.local.php';
 
-$version = '5.0';
+$version = '5.4';

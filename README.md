@@ -1,8 +1,8 @@
 # RPG Dynamax
 
-RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#17-créditos).
+RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#18-créditos).
 
-**Versão atual: 5.0** (01/01/2027)
+**Versão atual: 5.4** (01/01/2027)
 
 ![Luta contra a Águia de Fogo](docs/imagens/batalha.jpg)
 
@@ -14,18 +14,19 @@ RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem 
 4. [Monstros](#4-monstros)
 5. [Personagem](#5-personagem)
 6. [Arena entre jogadores](#6-arena-entre-jogadores)
-7. [Economia](#7-economia)
+7. [Economia e poções](#7-economia-e-poções)
 8. [Exploração](#8-exploração)
-9. [Comunidade](#9-comunidade)
-10. [Visual e celular](#10-visual-e-celular)
-11. [Painel de administração](#11-painel-de-administração)
-12. [Tarefas automáticas](#12-tarefas-automáticas)
-13. [Segurança](#13-segurança)
-14. [Instalação e atualização](#14-instalação-e-atualização)
-15. [Onde mexer no código](#15-onde-mexer-no-código)
-16. [Histórico de modificações](#16-histórico-de-modificações)
-17. [Créditos](#17-créditos)
-18. [Licença e uso livre](#18-licença-e-uso-livre)
+9. [Cidade, mina, caça e pesca](#9-cidade-mina-caça-e-pesca)
+10. [Comunidade](#10-comunidade)
+11. [Visual e celular](#11-visual-e-celular)
+12. [Painel de administração](#12-painel-de-administração)
+13. [Tarefas automáticas](#13-tarefas-automáticas)
+14. [Segurança](#14-segurança)
+15. [Instalação e atualização](#15-instalação-e-atualização)
+16. [Onde mexer no código](#16-onde-mexer-no-código)
+17. [Histórico de modificações](#17-histórico-de-modificações)
+18. [Créditos](#18-créditos)
+19. [Licença e uso livre](#19-licença-e-uso-livre)
 
 ## 1. Especificações
 
@@ -38,7 +39,7 @@ RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem 
 | Dependências externas | Nenhuma biblioteca para instalar. Fontes e ícones já vêm no pacote |
 | Idiomas | Português e inglês. Parte dos textos novos existe só em português |
 | Temas | 7: Dynamax (padrão) e os clássicos Pro Light, Pro Dark, Black Dream, Minimal, scifi e Default |
-| Conteúdo inicial | 10 monstros, 5 armas e 5 armaduras |
+| Conteúdo inicial | 10 monstros, 5 armas, 29 armaduras e acessórios, 7 poções, 18 animais e peixes e 5 minas |
 | Instalação | Pelo navegador, com `install.php` |
 
 ![Tela de entrada](docs/imagens/login.jpg)
@@ -57,6 +58,7 @@ A cada turno você escolhe uma ação. O monstro já escolheu a dele, e as duas 
 
 - Quem defende recebe só 40% do dano de um ataque e 30% do dano de um golpe pesado.
 - O mais ágil age primeiro e tem até 50% de chance de bater duas vezes.
+- **Poção de vida** do inventário pode ser bebida na luta: gasta o turno, até 2 por luta, sem gastar o Recuperar.
 - **Lutar no automático** resolve a luta de uma vez.
 - **Tentar fugir** funciona de 25% a 85% das vezes, conforme a agilidade.
 - A luta fica salva: dá para fechar a página e voltar depois.
@@ -64,6 +66,18 @@ A cada turno você escolhe uma ação. O monstro já escolheu a dele, e as duas 
 - O dano do último turno aparece sobre o retrato de cada lutador.
 
 ![Fim da luta com o resumo dos turnos](docs/imagens/vitoria.jpg)
+
+### Fugir, se curar e voltar
+
+Se você consegue fugir, o monstro **continua ferido** para você. Dá tempo de ir ao hospital e voltar, mas ele se recupera o tempo todo, cada um no seu ritmo.
+
+- A vida dele aparece na lista de monstros, na ficha e na página inicial, com o tempo que falta para ficar inteiro.
+- Empate também guarda o ferimento. Luta deixada parada por mais de 2 minutos conta como descanso para o monstro.
+- Derrotado ou vencedor, o monstro volta inteiro na luta seguinte.
+- Cada jogador tem os seus próprios ferimentos.
+- O ritmo é ajustado no painel, no campo **Recuperação completa (minutos)**.
+
+![Monstro ferido depois de uma fuga](docs/imagens/ferido.jpg)
 
 ## 3. Inteligência dos monstros
 
@@ -98,18 +112,18 @@ Para medir a IA em lutas simuladas: `php tests/ia.php`. Com atributos iguais, o 
 
 ## 4. Monstros
 
-| Monstro | Nível | Inteligência | Estilo | Vida | Ouro |
-|---|---|---|---|---|---|
-| Morto-vivo | 1 | 1 | Equilibrado | 40 | 30 |
-| Lobisomem | 2 | 2 | Agressivo | 55 | 45 |
-| Guardião da Floresta | 4 | 3 | Cauteloso | 160 | 80 |
-| Minotauro | 6 | 4 | Furioso | 230 | 120 |
-| Fera da Neve | 8 | 5 | Agressivo | 300 | 170 |
-| Águia de Fogo | 10 | 6 | Astuto | 360 | 230 |
-| Caveira Ancestral | 13 | 7 | Cauteloso | 490 | 320 |
-| Unicórnio Sombrio | 16 | 8 | Astuto | 580 | 450 |
-| Carneiro do Abismo | 20 | 9 | Furioso | 680 | 650 |
-| Senhor do Cristal | 25 | 10 | Astuto | 800 | 1000 |
+| Monstro | Nível | Inteligência | Estilo | Vida | Ouro | Recupera tudo em |
+|---|---|---|---|---|---|---|
+| Morto-vivo | 1 | 1 | Equilibrado | 40 | 30 | 3 h |
+| Lobisomem | 2 | 2 | Agressivo | 55 | 45 | 1 h |
+| Guardião da Floresta | 4 | 3 | Cauteloso | 160 | 80 | 1 h 30 min |
+| Minotauro | 6 | 4 | Furioso | 230 | 120 | 2 h 30 min |
+| Fera da Neve | 8 | 5 | Agressivo | 300 | 170 | 2 h |
+| Águia de Fogo | 10 | 6 | Astuto | 360 | 230 | 1 h 15 min |
+| Caveira Ancestral | 13 | 7 | Cauteloso | 490 | 320 | 4 h |
+| Unicórnio Sombrio | 16 | 8 | Astuto | 580 | 450 | 1 h 30 min |
+| Carneiro do Abismo | 20 | 9 | Furioso | 680 | 650 | 2 h 15 min |
+| Senhor do Cristal | 25 | 10 | Astuto | 800 | 1000 | 1 h 45 min |
 
 A lista mostra o risco de cada um em relação ao seu nível: fácil, justo, difícil ou mortal.
 
@@ -138,15 +152,59 @@ A página inicial mostra a ficha e **o que fazer agora**: pontos para distribuir
 
 ![Arena](docs/imagens/arena.jpg)
 
-## 7. Economia
+## 7. Economia e poções
 
 **Loja:** mostra quanto cada item melhora em relação ao que você usa. Na revenda, paga metade do preço.
 
 ![Loja](docs/imagens/loja.jpg)
 
-**Inventário:** uma arma e uma armadura em uso por vez.
+### Inventário e equipamento
+
+O personagem fica no centro, com um espaço para cada peça, e a bolsa em grade ao lado.
+
+| Espaço | O que dá | Conjunto inicial / médio / avançado |
+|---|---|---|
+| Arma | Ataque | de +2 a +30, em 5 armas |
+| Armadura | Defesa | de +1 a +22, em 5 armaduras |
+| Escudo | Proteção | 2% / 3% / 4% |
+| Elmo | Proteção | 1% / 2% / 3% |
+| Pernas | Proteção | 1% / 2% / 3% |
+| Botas | Proteção | 1% / 1% / 2% |
+| Capa | Proteção | 1% / 2% / 2% |
+| Luvas | Dano causado | 1% / 2% / 3% |
+| Colar | Dano causado | 1% / 1% / 2% |
+| Anel | Dano causado | 1% / 2% / 3% |
+
+- **Proteção** diminui o dano recebido. **Dano causado** aumenta o seu.
+- Toque em um item para ver os detalhes, a comparação com o que você usa e os botões.
+- No computador, dois cliques equipam ou usam. Também dá para arrastar da bolsa para o personagem e de volta.
+- Itens iguais ocupam um quadro só, com a quantidade.
+- A borda mostra a faixa de preço: cinza até 399 de ouro, azul até 1.499 e dourada acima disso.
+- Para trocar o desenho de um item, salve `images/items/NUMERO.png`, com o número que aparece em `edit_item.php?id=` no painel.
 
 ![Inventário](docs/imagens/inventario.jpg)
+
+### Poções e bufs
+
+À venda na loja e no mercado, e achadas na exploração. São usadas pelo inventário.
+
+| Poção | Efeito | Duração | Preço |
+|---|---|---|---|
+| Vida pequena | Recupera 25% da vida | na hora | 60 |
+| Vida grande | Recupera 50% da vida | na hora | 160 |
+| Energia pequena | Recupera 3 de energia | na hora | 180 |
+| Energia grande | Recupera 6 de energia | na hora | 340 |
+| Elixir de força | +15% de força | 20 min | 200 |
+| Elixir de agilidade | +15% de agilidade | 20 min | 180 |
+| Elixir de vigor | +15% de vida máxima | 30 min | 190 |
+
+- Os elixires são bufs: a imagem da poção aparece logo acima do avatar, com contagem regressiva, em todas as páginas.
+- Dá para ter os três bufs ao mesmo tempo, mas não repetir um que ainda está ativo.
+- Força e agilidade valem para a luta que começar com o buf ativo, contra monstros e na arena.
+- Até 3 poções de energia por dia e 2 de vida por luta.
+- O lugar do avatar (acima do menu ou na coluna da direita) é escolhido em **Painel > Tema e colunas**.
+
+![Poções na loja](docs/imagens/pocoes.jpg)
 
 **Mercado:** venda entre jogadores, com taxa de 10% na hora de anunciar. O valor da venda cai no banco do vendedor.
 
@@ -164,7 +222,7 @@ Botões de 25%, 50% e tudo preenchem a quantia.
 
 ## 8. Exploração
 
-São 100 buscas por dia. Em cada uma você pode achar:
+São 100 buscas por dia. Quando acabam, a tela mostra quanto falta para voltarem. Em cada uma você pode achar:
 
 | Resultado | Chance |
 |---|---|
@@ -172,11 +230,70 @@ São 100 buscas por dia. Em cada uma você pode achar:
 | Encontro com um monstro do seu nível, se houver | 14% |
 | Energia | 8% |
 | Pontos de atributo | 2% |
-| Nada | 38% |
+| Poção sorteada | 4% |
+| Nada | 34% |
 
 ![Exploração](docs/imagens/explorar.jpg)
 
-## 9. Comunidade
+## 9. Cidade, mina, caça e pesca
+
+A cidade reúne os lugares do jogo em um mapa clicável e em uma lista, que é melhor no celular. O nome dela muda em **Painel > Cidade e minas**.
+
+![Cidade](docs/imagens/cidade.jpg)
+
+### Mina
+
+Um turno vai de 1 a 8 horas, em tempo real, e continua contando com o jogo fechado. O máximo é de 8 horas por dia. O turno completo paga o dia inteiro; nos menores, cada hora vale menos:
+
+| Horas | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Parte do pagamento do dia | 7,5% | 16% | 27% | 39% | 52% | 66% | 83% | 100% |
+
+Oito turnos de 1 hora somam 60% do que paga um turno de 8.
+
+| Mina | Nível | Turno completo |
+|---|---|---|
+| Carvão | 1 | 160 |
+| Ferro | 5 | 400 |
+| Prata | 10 | 900 |
+| Ouro | 16 | 1.600 |
+| Cristal | 22 | 3.000 |
+
+- Durante o turno não dá para lutar, explorar, caçar nem pescar. Loja, banco, inventário e fórum continuam abertos.
+- Quem sai antes recebe só pelas horas completas, com o valor do turno menor. As horas não trabalhadas voltam para o dia.
+- O tempo que falta aparece acima do avatar.
+
+![Mina](docs/imagens/mina.jpg)
+
+### Caça e pesca
+
+São 10 saídas de caça e 10 de pesca por dia, sem gastar energia.
+
+| Jeito | Chance | O que traz | Se falhar |
+|---|---|---|---|
+| Ir com calma | 75% | 80% comum, 18% incomum, 2% raro | Nada |
+| Arriscar | 45% | 30% comum, 50% incomum, 20% raro | Perde 5% da vida |
+
+Agilidade aumenta a chance na caça e vitalidade na pesca, em até 15%.
+
+| Lugar | Nível | Comum | Incomum | Raro |
+|---|---|---|---|---|
+| Campo | 1 | Lebre, 6 | Raposa, 15 | Veado-branco, 48 |
+| Floresta | 6 | Javali, 16 | Cervo, 40 | Urso-negro, 125 |
+| Montanha | 12 | Cabra-montesa, 34 | Lobo-cinzento, 85 | Leopardo-das-neves, 270 |
+| Lago | 1 | Tilápia, 6 | Carpa, 15 | Carpa dourada, 48 |
+| Rio | 6 | Truta, 16 | Dourado, 40 | Pintado gigante, 125 |
+| Alto-mar | 12 | Robalo, 34 | Atum, 85 | Peixe-espada, 270 |
+
+![Caça](docs/imagens/caca.jpg)
+
+### Feira
+
+Compra o que foi caçado e pescado. O preço de cada produto muda todo dia, entre 80% e 120% do normal, e é igual para todos. Também dá para vender a outros jogadores no mercado.
+
+![Feira](docs/imagens/feira.jpg)
+
+## 10. Comunidade
 
 - **Fórum** com categorias, tópicos fixos e trancados, citação, imagens e vídeos do YouTube.
 - **Mensagens** entre jogadores.
@@ -191,7 +308,7 @@ São 100 buscas por dia. Em cada uma você pode achar:
 
 ![Minha conta](docs/imagens/conta.jpg)
 
-## 10. Visual e celular
+## 11. Visual e celular
 
 O tema **Dynamax** tira as cores das artes dos monstros: fundo escuro e destaques cor de brasa.
 
@@ -211,7 +328,7 @@ Dentro do jogo, a página **Como jogar** explica golpes, atributos e a inteligê
 
 ![Como jogar](docs/imagens/ajuda.jpg)
 
-## 11. Painel de administração
+## 12. Painel de administração
 
 Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, editar exige 85 e mudar nome e idioma exige 90.
 
@@ -227,13 +344,19 @@ Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, edit
 
 ![Editar monstro](docs/imagens/painel-monstro.jpg)
 
+**Itens e poções:** armas, armaduras e acessórios, com o espaço de cada peça, poções, com efeito, força e duração, e animais e peixes, com lugar, raridade e preço.
+
+**Cidade e minas:** nome da cidade, e nível e pagamento de cada mina.
+
+![Editar poção](docs/imagens/painel-pocao.jpg)
+
 **Regras do jogo:** acesso, batalha e banco numa página só.
 
 ![Regras do jogo](docs/imagens/painel-regras.jpg)
 
-O painel cuida ainda de armas e armaduras, menu do jogo, módulos, limpeza e registros.
+O painel cuida ainda de menu do jogo, módulos, limpeza e registros.
 
-## 12. Tarefas automáticas
+## 13. Tarefas automáticas
 
 Ficam em **Painel > Regras do jogo > Tarefas automáticas**, com o endereço pronto, o comando para Windows e para Linux ou cPanel, e o botão **Executar agora**.
 
@@ -241,13 +364,13 @@ Ficam em **Painel > Regras do jogo > Tarefas automáticas**, com o endereço pro
 |---|---|---|---|
 | `vida` | a cada 10 minutos | Devolve 10% da vida (ajustável) | `php cron/vida.php` |
 | `energia` | a cada 10 minutos | Devolve 1 de energia | `php cron/revive.php` |
-| `diario` | 1 vez por dia | Enche vida e energia, libera juros, renova as buscas e desconta um dia das suspensões do fórum | `php cron/reset.php` |
+| `diario` | Não precisa agendar: roda sozinha na primeira visita do dia | Enche vida e energia, libera juros, renova as buscas e desconta um dia das suspensões do fórum | `php cron/reset.php` |
 
 O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é executado. Não divulgue o endereço; se vazar, troque a chave no painel.
 
 ![Tarefas automáticas](docs/imagens/painel-tarefas.jpg)
 
-## 13. Segurança
+## 14. Segurança
 
 - Senhas guardadas com bcrypt. As antigas são convertidas no primeiro login.
 - Proteção contra requisições forjadas (CSRF) em todos os formulários.
@@ -258,7 +381,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 - Preços e donos dos itens vêm sempre do banco, nunca do formulário.
 - A senha do banco fica em `config.local.php`, fora do Git.
 
-## 14. Instalação e atualização
+## 15. Instalação e atualização
 
 **Do zero**
 
@@ -266,7 +389,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 2. Envie os arquivos para o servidor.
 3. Abra `seusite/install.php`, preencha e clique em **Instalar ou atualizar**.
 4. Apague o `install.php`.
-5. Configure as [tarefas automáticas](#12-tarefas-automáticas).
+5. Configure as [tarefas automáticas](#13-tarefas-automáticas).
 
 **Da versão 4.0 em diante**
 
@@ -284,11 +407,18 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 4. Abra `install.php` e informe o mesmo banco. Jogadores, itens, fórum e mensagens são mantidos.
 5. Apague o `install.php`.
 
-## 15. Onde mexer no código
+## 16. Onde mexer no código
 
 | Quero mudar | Arquivo |
 |---|---|
 | Dano, cura e chance de erro | `lib/battle_engine.php` |
+| Ferimentos e recuperação dos monstros | `lib/wounds.php` |
+| Espaços de equipamento e o que cada um dá | `lib/equipment.php` |
+| Desenhos dos itens | `images/items/` |
+| Pagamento da mina, saídas, chances e preços da feira | `lib/work.php` |
+| Mapa da cidade | `images/city/cidade.svg` |
+| Poções, bufs e limites de uso | `lib/potions.php` |
+| Desenhos das poções | `images/potions/` |
 | Como o monstro pensa, estilos e frases de sinal | `lib/monster_ai.php` |
 | Prêmios e perdas da luta contra monstro | `battlem.php` |
 | Experiência por nível | `exp_needed` e `gain_exp` em `lib/core.php` |
@@ -300,9 +430,9 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 | Ícones | `lib/icons.php` |
 | Página de créditos | `creditos.php` |
 | Visual do painel | `gm/admin.css` |
-| Tabelas e dados iniciais | `lib/migrate.php` |
+| Tabelas e dados iniciais | `lib/migrate.php` e `lib/upgrade.php` |
 
-## 16. Histórico de modificações
+## 17. Histórico de modificações
 
 A cada mudança no jogo:
 
@@ -310,6 +440,63 @@ A cada mudança no jogo:
 2. Atualize a seção da característica que mudou e a versão no início deste arquivo.
 3. Troque a foto em `docs/imagens/`, mantendo o mesmo nome, se a tela mudou.
 4. Atualize `$version` em `config.php`.
+
+### 5.4 (01/01/2027)
+
+**Novo**
+
+- Cidade com mapa clicável. Mina, caça, pesca e feira. Ideias de Janilto.
+- Turnos de mina de 1 a 8 horas, com pagamento maior por hora no turno completo.
+- 18 animais e peixes, em seis lugares, com preço que muda todo dia.
+- Página **Cidade e minas** no painel, e cadastro de animais em **Itens e poções**.
+- Cidade, Mina e Caça e pesca entram sozinhas no menu do jogo.
+
+**Mudou**
+
+- No celular, o atalho Loja virou Cidade, que leva à loja e aos outros lugares.
+
+### 5.3 (01/01/2027)
+
+**Novo**
+
+- Inventário com personagem, dez espaços de equipamento e bolsa em grade. Ideia de Janilto, inspirada em Lineage 2.
+- 24 peças: escudo, elmo, pernas, botas, capa, luvas, colar e anel, em três faixas.
+- Proteção e dano causado, em porcentagem, contam nas lutas com monstros e na arena.
+- Filtro por espaço na loja e escolha do espaço no painel.
+
+**Mudou**
+
+- Cada item tem o seu desenho na loja, no mercado e no inventário.
+- As armas e armaduras antigas foram para os espaços Arma e Armadura, e o que estava em uso continua em uso.
+
+### 5.2 (01/01/2027)
+
+**Novo**
+
+- Poções de vida e energia, e elixires de força, agilidade e vigor. Ideia de Janilto.
+- Bufs em uso aparecem acima do avatar, com a imagem da poção e contagem regressiva.
+- Poção de vida pode ser usada durante a luta.
+- Poções na loja, no mercado, no inventário e na exploração, e cadastro delas no painel.
+
+**Mudou**
+
+- O avatar ficou maior e aparece em todas as páginas, na coluna lateral.
+
+### 5.1 (01/01/2027)
+
+**Novo**
+
+- O monstro continua ferido depois de uma fuga ou empate, e cada um se recupera no seu ritmo. Ideia de Janilto.
+- Vida atual e tempo de recuperação na lista, na ficha e no início.
+- Campo de recuperação no cadastro de monstros.
+- O banco se atualiza sozinho quando os arquivos novos são copiados.
+
+### 5.0.1 (01/01/2027)
+
+**Corrigido**
+
+- A virada do dia dependia de agendamento. Sem ele, as buscas, os juros e a energia não voltavam. Agora ela roda sozinha na primeira visita depois da meia-noite.
+- Com as buscas esgotadas, a tela de exploração só apagava os botões. Agora explica o motivo e mostra quanto falta.
 
 ### 5.0 (01/01/2027)
 
@@ -371,7 +558,7 @@ A cada mudança no jogo:
 - ADOdb de 2009, trocado por `lib/database.php`.
 - Arquivos que expunham dados do servidor ou de pessoas: `example.php`, `error_log`, `SQL.sql` e `SQL_OLD.sql`.
 
-## 17. Créditos
+## 18. Créditos
 
 | Quem | O que fez | Onde encontrar |
 |---|---|---|
@@ -392,7 +579,7 @@ Se você participou e não está na lista, abra uma issue que o seu nome entra.
 
 ![Página de créditos](docs/imagens/creditos.jpg)
 
-## 18. Licença e uso livre
+## 19. Licença e uso livre
 
 Pode baixar, usar, estudar, modificar e republicar. O arquivo `LICENSE.txt`, que veio com o projeto, é a [Creative Commons BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), e ela pede três coisas:
 

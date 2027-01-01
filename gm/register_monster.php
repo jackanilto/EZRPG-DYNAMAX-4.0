@@ -7,13 +7,13 @@ define('PAGENAME', 'Monstros');
 need_rank(85);
 $id = posint(str_in($_GET, 'id'));
 $images = array_map('basename', glob(__DIR__ . '/../images/monsters/*.{jpg,jpeg,png,gif,webp}', GLOB_BRACE));
-$num = ['level' => ['Nível', 1, 999], 'intelligence' => ['Inteligência (1 a 10)', 1, 10], 'strength' => ['Força', 1, 99999], 'vitality' => ['Vitalidade', 1, 99999], 'agility' => ['Agilidade', 1, 99999], 'maxhp' => ['Vida', 1, 999999], 'gold' => ['Ouro', 0, 999999]];
+$num = ['level' => ['Nível', 1, 999], 'intelligence' => ['Inteligência (1 a 10)', 1, 10], 'strength' => ['Força', 1, 99999], 'vitality' => ['Vitalidade', 1, 99999], 'agility' => ['Agilidade', 1, 99999], 'maxhp' => ['Vida', 1, 999999], 'gold' => ['Ouro', 0, 999999], 'regen_min' => ['Recuperação completa (minutos)', 1, 10080]];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $do = str_in($_POST, 'acao');
     $pid = posint(str_in($_POST, 'id'));
     if ($do === 'apagar') {
-        foreach (['monster_battles', 'monster_memory'] as $t) $db->execute("delete from `$t` where `monster_id`=?", [$pid]);
+        foreach (['monster_battles', 'monster_memory', 'monster_wounds'] as $t) $db->execute("delete from `$t` where `monster_id`=?", [$pid]);
         $db->execute('delete from `monsters` where `id`=?', [$pid]);
         flash('Monstro apagado.');
         go('register_monster.php');
@@ -38,17 +38,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $m = $id ? $db->row('select * from `monsters` where `id`=?', [$id]) : false;
-$v = $m ?: ['id' => 0, 'username' => '', 'image_path' => '', 'personality' => 'equilibrado', 'level' => 1, 'intelligence' => 1, 'strength' => 3, 'vitality' => 2, 'agility' => 1, 'maxhp' => 40, 'gold' => 30];
+$v = $m ?: ['id' => 0, 'username' => '', 'image_path' => '', 'personality' => 'equilibrado', 'level' => 1, 'intelligence' => 1, 'strength' => 3, 'vitality' => 2, 'agility' => 1, 'maxhp' => 40, 'gold' => 30, 'regen_min' => 120];
 include './header.php';
 if (!$id && !isset($_GET['novo'])):
 ?>
 <section class="caixa"><div class="acoes" style="margin:0 0 12px"><a class="btn claro" href="register_monster.php?novo=1">Criar monstro</a></div>
-<div class="rolar"><table><thead><tr><th></th><th>Monstro</th><th class="num">Nível</th><th class="num">Inteligência</th><th>Estilo</th><th class="num">Vida</th><th class="num">Venceu</th><th class="num">Perdeu</th><th></th></tr></thead><tbody>
+<div class="rolar"><table><thead><tr><th></th><th>Monstro</th><th class="num">Nível</th><th class="num">Inteligência</th><th>Estilo</th><th class="num">Vida</th><th class="num">Recupera em</th><th class="num">Venceu</th><th class="num">Perdeu</th><th></th></tr></thead><tbody>
 <?php foreach ($db->execute('select * from `monsters` order by `level`,`id`')->all() as $x): ?>
-<tr><td><img src="../<?= e(monster_img($x['image_path'])) ?>" alt=""></td><td><b><?= e($x['username']) ?></b></td><td class="num"><?= (int)$x['level'] ?></td><td class="num"><?= (int)$x['intelligence'] ?></td><td><?= e(MonsterAI::PERSONALITIES[$x['personality']]['label'] ?? '') ?></td><td class="num"><?= (int)$x['maxhp'] ?></td><td class="num"><?= (int)$x['kills'] ?></td><td class="num"><?= (int)$x['deaths'] ?></td><td class="fim"><a class="btn claro mini" href="register_monster.php?id=<?= (int)$x['id'] ?>">Editar</a></td></tr>
+<tr><td><img src="../<?= e(monster_img($x['image_path'])) ?>" alt=""></td><td><b><?= e($x['username']) ?></b></td><td class="num"><?= (int)$x['level'] ?></td><td class="num"><?= (int)$x['intelligence'] ?></td><td><?= e(MonsterAI::PERSONALITIES[$x['personality']]['label'] ?? '') ?></td><td class="num"><?= (int)$x['maxhp'] ?></td><td class="num"><?= (int)$x['regen_min'] ?> min</td><td class="num"><?= (int)$x['kills'] ?></td><td class="num"><?= (int)$x['deaths'] ?></td><td class="fim"><a class="btn claro mini" href="register_monster.php?id=<?= (int)$x['id'] ?>">Editar</a></td></tr>
 <?php endforeach; ?></tbody></table></div></section>
 <?php include './footer.php'; exit; endif;
-$help = ['intelligence' => 'A partir de 3 lembra do jogador, de 4 se cura, de 8 blefa.', 'agility' => 'Age primeiro, erra menos e pode bater duas vezes.', 'gold' => 'O vencedor leva de metade até este valor.'];
+$help = ['intelligence' => 'A partir de 3 lembra do jogador, de 4 se cura, de 8 blefa.', 'agility' => 'Age primeiro, erra menos e pode bater duas vezes.', 'regen_min' => 'Tempo para ir de zero a cheio depois que o jogador foge. Menor é mais difícil.', 'gold' => 'O vencedor leva de metade até este valor.'];
 ?>
 <p><a href="register_monster.php">Voltar à lista</a></p>
 <form method="post" action="register_monster.php"><input type="hidden" name="id" value="<?= (int)$v['id'] ?>">

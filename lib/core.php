@@ -41,6 +41,9 @@ $db = new GameDB($config_server, $config_username, $config_password, $config_dat
 
 // Idioma: o inglês é a base; a tradução cobre por cima.
 require __DIR__ . '/languages/en.php';
+require_once __DIR__ . '/potions.php';
+require_once __DIR__ . '/equipment.php';
+require_once __DIR__ . '/work.php';
 $__lang = __DIR__ . '/languages/' . basename($config_language) . '.php';
 if ($config_language !== 'en' && is_file($__lang)) require $__lang;
 
@@ -57,6 +60,11 @@ function getSettings($db)
     return $s;
 }
 $setting = getSettings($db);
+if ((int)($setting->db_version ?? 0) < 54) {
+    require_once __DIR__ . '/upgrade.php';
+    upgrade_db($db);
+    $setting->db_version = DB_VERSION;
+}
 if (!isset($setting->ui_version)) { // primeira visita depois de atualizar: liga o visual novo uma única vez
     $db->execute("insert ignore into `settings` (`name`,`value`) values ('ui_version','5')");
     $db->execute("update `settings` set `value`='Dynamax' where `name`='theme'");
@@ -124,6 +132,12 @@ function kick()
 function check_user($secret_key, $db, $unused = null)
 {
     global $setting;
+    if ((int)($setting->cron_last_diario ?? 0) < strtotime('today')) {
+        require_once __DIR__ . '/cron_tasks.php';
+        daily_if_due($db);
+        $setting->cron_last_diario = time();
+    }
+    expire_buffs($db);
     if (!isset($_SESSION['userid'], $_SESSION['hash'])) {
         header('Location: ' . BASE . 'index.php');
         exit;
@@ -192,11 +206,3 @@ function gain_exp($db, $id, $exp)
     return $up;
 }
 
-/** Bônus de arma e armadura equipadas. */
-function gear($db, $id)
-{
-    $g = ['weapon' => 0, 'armour' => 0];
-    $q = $db->execute("select b.`type`, max(b.`effectiveness`) as `v` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`player_id`=? and i.`status`='equipped' group by b.`type`", [(int)$id]);
-    foreach ($q->all() as $r) $g[$r['type']] = (int)$r['v'];
-    return $g;
-}

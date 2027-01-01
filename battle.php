@@ -19,6 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $me = $rows[$player->id];
         $foe = $rows[$tid];
         if ($db->getone('select 1 from `monster_battles` where `player_id`=?', [(int)$me['id']])) return 'Termine antes a sua luta contra o monstro.';
+        if ($w = busy($db, (int)$me['id'])) return $w;
         if ($foe['hp'] <= 0) return $lang['error_dead_user'];
         if ($me['energy'] <= 0) return $lang['error_no_energy'];
         if ($me['hp'] <= 0) return $lang['error_dead'];
@@ -26,8 +27,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         $gm = gear($db, $me['id']);
         $gf = gear($db, $tid);
-        $a = Battle::fighter($me + ['atk' => $gm['weapon'], 'def' => $gm['armour'], 'heals' => 1]);
-        $b = Battle::fighter($foe + ['atk' => $gf['weapon'], 'def' => $gf['armour'], 'heals' => 1]);
+        $a = Battle::fighter(buffed($db, $me) + ['atk' => $gm['ataque'], 'def' => $gm['defesa'], 'dano' => $gm['dano'], 'prot' => $gm['protecao'], 'heals' => 1]);
+        $b = Battle::fighter(buffed($db, $foe) + ['atk' => $gf['ataque'], 'def' => $gf['defesa'], 'dano' => $gf['dano'], 'prot' => $gf['protecao'], 'heals' => 1]);
         $ma = $mb = MonsterAI::emptyMemory();
         $mine = $his = '';
         for ($i = 1, $max = max(1, (int)$setting->battle_round_limit); $i <= $max && $a['hp'] > 0 && $b['hp'] > 0; $i++) {

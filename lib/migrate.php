@@ -95,6 +95,9 @@ function migrate(GameDB $db): array
         $done[] = "Inteligência definida para {$m['username']}";
     }
 
+    require_once __DIR__ . '/upgrade.php';
+    upgrade_db($db);
+
     // Menu: troca a página antiga de monstros e acrescenta os links novos.
     $db->execute("update `links` set `file`='monster.php' where `file`='monsters.php'");
     $header = (int)$db->getone('select `id` from `headers` order by `position`,`id` limit 1');

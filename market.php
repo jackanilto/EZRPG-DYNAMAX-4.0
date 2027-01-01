@@ -40,7 +40,7 @@ $limit = 30;
 $w = "m.`sold`='f'" . ($own ? " and m.`seller_id`=$id" : '');
 $pages = max(1, (int)ceil((int)$db->getone("select count(*) from `market` m where $w") / $limit));
 $page = max(1, min($pages, posint(str_in($_GET, 'p')) ?: 1));
-$list = $db->execute("select m.*, b.`type`, b.`effectiveness` from `market` m left join `blueprint_items` b on b.`id`=m.`item_id` where $w order by {$sort[$o]} limit ?,?", [($page - 1) * $limit, $limit])->all();
+$list = $db->execute("select m.*, b.`type`, b.`effectiveness`, b.`effect`, b.`duration`, b.`slot`, b.`name`, b.`price` as `shop_price`, b.`id` as `bid` from `market` m left join `blueprint_items` b on b.`id`=m.`item_id` where $w order by {$sort[$o]} limit ?,?", [($page - 1) * $limit, $limit])->all();
 $base = 'market.php?' . ($own ? 'act=ownitems&' : '');
 page_top();
 echo '<p><a class="btn' . ($own ? ' claro' : '') . '" href="market.php">Tudo à venda</a> <a class="btn' . ($own ? '' : ' claro') . '" href="market.php?act=ownitems">Meus anúncios</a> <a class="btn claro" href="market_sell.php">Anunciar um item</a></p>';
@@ -51,7 +51,7 @@ else {
     echo '<th></th></tr>';
     foreach ($list as $m) {
         $mine = (int)$m['seller_id'] === $id;
-        echo '<tr><td><b>' . e($m['item_name']) . '</b>' . ($m['type'] ? '<br>' . $lang[$m['type'] === 'weapon' ? 'keyword_weapons' : 'keyword_armour'] . ', ' . $lang['keyword_effectiveness'] . ' ' . (int)$m['effectiveness'] : '') . '</td><td>' . (int)$m['price'] . '</td><td>' . e($m['seller']) . '</td><td><form method="post" action="market.php"'
+        echo '<tr><td>' . ($m['type'] ? '<img class="mini-pocao" src="' . item_img(['price' => $m['shop_price']] + $m) . '" alt=""> ' : '') . '<b>' . e($m['item_name']) . '</b>' . ($m['type'] ? '<br>' . ($m['type'] === 'potion' ? '' : item_kind($m) . ', ') . item_text($m) : '') . '</td><td>' . (int)$m['price'] . '</td><td>' . e($m['seller']) . '</td><td><form method="post" action="market.php"'
             . ($mine ? '' : ' onsubmit="return confirm(\'Comprar por ' . (int)$m['price'] . ' de ouro?\')"') . '><input type="hidden" name="item" value="' . (int)$m['market_id'] . '">'
             . ($mine ? '<button class="btn claro" name="retirar" value="1">Retirar</button>' : '<button class="btn" name="comprar" value="1"' . ($m['price'] > $player->gold ? ' disabled' : '') . '>' . $lang['keyword_buy'] . '</button>') . '</form></td></tr>';
     }

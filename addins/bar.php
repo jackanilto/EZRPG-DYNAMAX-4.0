@@ -3,6 +3,7 @@
 	</div>
 	<div id="addin-top-right">
 	</div>
+      <?= buffs_html($db, (int)$player->id) ?>
       <center><img src="<?=avatar_url($player->avatar)?>" width="80" height="80" /></center>
 	  <b><?=$lang['keyword_username']?>:</b> <?=$player->username?><br />
 	  <b><?=$lang['keyword_level']?>:</b> <?=$player->level?><br />

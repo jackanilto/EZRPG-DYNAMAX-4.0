@@ -26,14 +26,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $r ? flash($r, false) : flash("Item anunciado por $price de ouro. Taxa cobrada: $fee.");
     go('market.php?act=ownitems');
 }
-$list = $db->execute('select i.`id`,b.`name`,b.`effectiveness`,b.`price` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`player_id`=? order by b.`type`,b.`name`', [$id])->all();
+$list = $db->execute('select i.`id`,b.`name`,b.`type`,b.`effect`,b.`duration`,b.`slot`,b.`effectiveness`,b.`price` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`player_id`=? order by b.`type`,b.`name`', [$id])->all();
 $sel = posint(str_in($_GET, 'item'));
 page_top();
 echo '<p><a href="market.php">Voltar ao mercado</a></p>';
 if (!$list) echo '<p>Você não tem itens para vender.</p>';
 else {
     echo '<p>O mercado cobra 10% do preço (no mínimo 1 de ouro) na hora de anunciar.</p><form method="post" action="market_sell.php"><p><label>Item<br><select name="item">';
-    foreach ($list as $x) echo '<option value="' . (int)$x['id'] . '"' . ((int)$x['id'] === $sel ? ' selected' : '') . '>' . e($x['name']) . ' (' . $lang['keyword_effectiveness'] . ' ' . (int)$x['effectiveness'] . ', na loja custa ' . (int)$x['price'] . ')</option>';
+    foreach ($list as $x) echo '<option value="' . (int)$x['id'] . '"' . ((int)$x['id'] === $sel ? ' selected' : '') . '>' . e($x['name']) . ' (' . item_text($x) . ', na loja custa ' . (int)$x['price'] . ')</option>';
     echo '</select></label></p><p><label>Preço em ouro<br><input type="text" inputmode="numeric" name="price"></label></p><button class="btn">Anunciar</button></form>';
 }
 page_bottom();

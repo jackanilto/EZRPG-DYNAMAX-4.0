@@ -17,7 +17,7 @@ const CRON_TASKS = [
     'diario' => [
         'nome' => 'Virada do dia',
         'faz' => 'Enche vida e energia, libera os juros do banco e renova as 100 buscas e desconta um dia das suspensões do fórum.',
-        'quando' => 'uma vez por dia, à meia-noite', 'cron' => '0 0 * * *', 'win' => '/sc daily /st 00:00',
+        'quando' => 'não precisa agendar, pois roda sozinha na primeira visita do dia. Agende à meia-noite só se quiser hora certa', 'cron' => '0 0 * * *', 'win' => '/sc daily /st 00:00',
     ],
 ];
 
@@ -35,6 +35,17 @@ function cron_key($db, $renew = false)
     return $k !== '' ? $k : cron_setting($db, 'cron_key', bin2hex(random_bytes(16)));
 }
 
+/**
+ * Virada do dia sem agendamento: a primeira visita depois da meia-noite executa.
+ * O UPDATE com condição garante que só uma visita faça isso, mesmo com várias ao mesmo tempo.
+ */
+function daily_if_due($db)
+{
+    $db->execute("insert ignore into `settings` (`name`,`value`) values ('cron_last_diario','0')");
+    $db->execute("update `settings` set `value`=? where `name`='cron_last_diario' and cast(`value` as unsigned)<?", [(string)time(), strtotime('today')]);
+    if ($db->affected_rows() > 0) cron_run($db, 'diario');
+}
+
 /** Executa uma tarefa e devolve quantos jogadores mudaram. */
 function cron_run($db, $task)
 {
@@ -46,6 +57,10 @@ function cron_run($db, $task)
         $db->execute('update `players` set `energy`=`energy`+1 where `energy`<`maxenergy`');
     } elseif ($task === 'diario') {
         $db->execute('update `players` set `energy`=`maxenergy`, `hp`=`maxhp`, `interest`=0, `search`=100, `forum_ban`=greatest(0, `forum_ban`-1)');
+        $n = $db->affected_rows();
+        try { $db->execute('update `players` set `energy_potions`=0'); } catch (Throwable $e) {} // coluna criada na 5.2
+        cron_setting($db, 'cron_last_diario', time());
+        return $n;
     } else {
         throw new InvalidArgumentException('Tarefa desconhecida.');
     }

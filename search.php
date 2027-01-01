@@ -6,6 +6,10 @@ $player = check_user($secret_key, $db);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $id = (int)$player->id;
+    if ($w = busy($db, $id)) {
+        flash($w, false);
+        go('search.php');
+    }
     $db->execute('update `players` set `search`=`search`-1 where `id`=? and `search`>0', [$id]);
     if ($db->affected_rows() < 1) {
         flash('Você já explorou tudo o que podia hoje. Volte amanhã.', false);
@@ -29,6 +33,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $db->execute('update `players` set `gold`=`gold`+? where `id`=?', [$v, $id]);
         $msg = "Você encontrou <b>$v</b> de ouro!";
         $img = 'smile';
+    } elseif ($n <= 2 && ($b = $db->row("select `id`,`name`,`effect` from `blueprint_items` where `type`='potion' order by rand() limit 1"))) {
+        $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$b['id']]);
+        $msg = 'Você achou: <b>' . e($b['name']) . '</b>! Está no seu <a href="inventory.php">inventário</a>.';
+        $img = 'laugh';
     } elseif ($n >= 20 && ($m = $db->row('select `id`,`username` from `monsters` where `level` between ? and ? order by rand() limit 1', [$player->level - 3, $player->level + 2]))) {
         $msg = 'Você deu de cara com <b>' . e($m['username']) . '</b>! <a class="btn" href="battlem.php?m=' . (int)$m['id'] . '">Enfrentar</a>';
         $img = 'surprised';
@@ -39,15 +47,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $_SESSION['found'] = [$msg, $img];
     go('search.php');
 }
-[$msg, $img] = $_SESSION['found'] ?? ['Para onde você quer ir?', 'cool'];
+$left = strtotime('tomorrow') - time();
+[$msg, $img] = $_SESSION['found'] ?? ($player->search > 0 ? ['Para onde você quer ir?', 'cool'] : ['Você já explorou tudo por hoje.', 'sleepy']);
 unset($_SESSION['found']);
 page_top();
-$off = $player->search > 0 ? '' : ' disabled';
 ?>
 <section class="painel"><p class="suave">Buscas restantes hoje: <b><?= (int)$player->search ?></b></p>
 <div class="achado" role="status"><img src="images/<?= $img ?>.png" alt=""><?= $msg ?></div>
-<form method="post" action="search.php" class="bussola">
-<button class="btn n" name="move" value="n"<?= $off ?>>Norte</button>
-<button class="btn o" name="move" value="o"<?= $off ?>>Oeste</button><span class="meio"><?= icon('explore') ?></span><button class="btn l" name="move" value="l"<?= $off ?>>Leste</button>
-<button class="btn s" name="move" value="s"<?= $off ?>>Sul</button></form></section>
+<?php if ($player->search > 0): ?><form method="post" action="search.php" class="bussola">
+<button class="btn n" name="move" value="n">Norte</button>
+<button class="btn o" name="move" value="o">Oeste</button><span class="meio"><?= icon('explore') ?></span><button class="btn l" name="move" value="l">Leste</button>
+<button class="btn s" name="move" value="s">Sul</button></form>
+<?php else: ?><div class="achado"><p>Suas buscas voltam à meia-noite, em <b><?= $left >= 3600 ? intdiv($left, 3600) . ' h ' : '' ?><?= max(1, intdiv($left % 3600, 60)) ?> min</b>.</p><p><a class="btn" href="monster.php">Enfrentar monstros</a> <a class="btn claro" href="home.php">Voltar ao início</a></p></div><?php endif; ?></section>
 <?php page_bottom();

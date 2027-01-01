@@ -12,7 +12,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($act === 'buy') {
         $r = $db->transaction(function ($db) use ($item, $id) {
             $b = $db->row('select * from `blueprint_items` where `id`=?', [$item]);
-            if (!$b) return null;
+            if (!$b || $b['type'] === 'goods') return null;
             $db->execute('update `players` set `gold`=`gold`-? where `id`=? and `gold`>=?', [(int)$b['price'], $id, (int)$b['price']]);
             if ($b['price'] > 0 && $db->affected_rows() < 1) return false;
             $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$b['id']]);
@@ -20,7 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         });
         if ($r) flash(sprintf($lang['msg_bought_item'], e($r['name'])) . ' <a href="inventory.php">' . $lang['page_inventory'] . '</a>');
         else flash($r === false ? $lang['error_cannot_afford'] : $lang['error_no_item'], false);
-        go('shop.php' . ($r && $r['type'] === 'armour' ? '?act=armour' : ''));
+        go('shop.php' . ($r && $r['type'] !== 'weapon' ? '?act=' . $r['type'] . (isset(SLOTS[str_in($_POST, 'espaco')]) ? '&espaco=' . str_in($_POST, 'espaco') : '') : ''));
     }
     if ($act === 'sell') {
         $r = $db->transaction(function ($db) use ($item, $id) {
@@ -44,30 +44,36 @@ if ($act === 'sell') {
     exit;
 }
 
-$type = $act === 'armour' ? 'armour' : 'weapon';
+$type = in_array($act, ['armour', 'potion'], true) ? $act : 'weapon';
 $name = str_in($_GET, 'name');
 $max = posint(str_in($_GET, 'toprice'));
-$sql = 'select * from `blueprint_items` where `type`=?';
+$slot = $type === 'armour' && isset(SLOTS[str_in($_GET, 'espaco')]) ? str_in($_GET, 'espaco') : '';
+$sql = 'select *, `id` as `bid` from `blueprint_items` where `type`=?';
 $val = [$type];
+if ($slot) { $sql .= ' and `slot`=?'; $val[] = $slot; }
 if ($name !== '') { $sql .= ' and `name` like ?'; $val[] = '%' . addcslashes($name, '%_\\') . '%'; }
 if ($max) { $sql .= ' and `price`<=?'; $val[] = $max; }
-$list = $db->execute($sql . ' order by `price`', $val)->all();
-$g = gear($db, $id);
+$list = $db->execute($sql . ' order by `effect`,`price`', $val)->all();
+$on = equipped($db, $id);
 page_top();
 ?>
 <p><b><?= $lang['npc_shop'] ?>:</b> <i><?= $lang['msg_shop_greeting'] ?></i> </p>
-<p><a class="btn<?= $type === 'weapon' ? '' : ' claro' ?>" href="shop.php?act=weapon"><?= $lang['keyword_weapons'] ?></a> <a class="btn<?= $type === 'armour' ? '' : ' claro' ?>" href="shop.php?act=armour"><?= $lang['keyword_armour'] ?></a></p>
-<form method="get" action="shop.php" class="filtro"><input type="hidden" name="act" value="<?= $type ?>">
+<p><a class="btn<?= $type === 'weapon' ? '' : ' claro' ?>" href="shop.php?act=weapon"><?= $lang['keyword_weapons'] ?></a> <a class="btn<?= $type === 'armour' ? '' : ' claro' ?>" href="shop.php?act=armour"><?= $lang['keyword_armour'] ?></a> <a class="btn<?= $type === 'potion' ? '' : ' claro' ?>" href="shop.php?act=potion">Poções</a></p>
+<?php if ($type === 'armour') {
+    echo '<p class="espacos"><a href="shop.php?act=armour"' . ($slot ? '' : ' class="ativo"') . '>Todos</a>';
+    foreach (SLOTS as $s => $i) if ($s !== 'arma') echo '<a href="shop.php?act=armour&espaco=' . $s . '"' . ($slot === $s ? ' class="ativo"' : '') . '><img src="images/items/' . $s . '-2.svg" alt="">' . $i['nome'] . '</a>';
+    echo '</p>';
+} ?>
+<form method="get" action="shop.php" class="filtro"><input type="hidden" name="espaco" value="<?= $slot ?>"><input type="hidden" name="act" value="<?= $type ?>">
 <label><?= $lang['keyword_name'] ?> <input type="text" name="name" value="<?= e($name) ?>"></label> <label><?= $lang['keyword_price'] ?> até <input type="text" name="toprice" size="5" value="<?= $max ?: '' ?>"></label> <button class="btn"><?= $lang['keyword_search'] ?></button></form>
 <?php
 if (!$list) echo '<p>' . $lang['error_item_search'] . '</p>';
 echo '<div class="itens">';
 foreach ($list as $x) {
-    $d = $x['effectiveness'] - $g[$type];
     $miss = $x['price'] - $player->gold;
-    echo '<article class="item"><header>' . icon($type === 'weapon' ? 'sword' : 'shield') . '<div><h3>' . e($x['name']) . '</h3>' . ($type === 'weapon' ? 'Ataque' : 'Defesa') . ' <b>' . (int)$x['effectiveness'] . '</b></div></header><p>' . e($x['description']) . '</p>'
-        . '<div class="preco"><span class="ouro">' . icon('coin') . ' ' . number_format($x['price'], 0, ',', '.') . '</span><span class="' . ($d > 0 ? 'ganho' : ($d < 0 ? 'perda' : 'suave')) . '">' . ($d > 0 ? "+$d que o seu" : ($d < 0 ? "$d que o seu" : 'Igual ao seu')) . '</span></div>'
-        . '<form method="post" action="shop.php?act=buy"><input type="hidden" name="id" value="' . (int)$x['id'] . '"><button class="btn cheio"' . ($miss > 0 ? ' disabled>Faltam ' . number_format($miss, 0, ',', '.') . ' de ouro' : '>' . $lang['keyword_buy']) . '</button></form></article>';
+    echo '<article class="item"><header>' . '<img class="pocao" src="' . item_img($x) . '" alt="">' . '<div><h3>' . e($x['name']) . '</h3>' . ($type === 'armour' ? item_kind($x) . ', ' : '') . '<b>' . item_text($x) . '</b>' . '</div></header><p>' . e($x['description']) . '</p>'
+        . '<div class="preco"><span class="ouro">' . icon('coin') . ' ' . number_format($x['price'], 0, ',', '.') . '</span>' . item_diff($x, $on) . '</div>'
+        . '<form method="post" action="shop.php?act=buy"><input type="hidden" name="id" value="' . (int)$x['id'] . '"><input type="hidden" name="espaco" value="' . $slot . '"><button class="btn cheio"' . ($miss > 0 ? ' disabled>Faltam ' . number_format($miss, 0, ',', '.') . ' de ouro' : '>' . $lang['keyword_buy']) . '</button></form></article>';
 }
 echo '</div>';
 page_bottom();

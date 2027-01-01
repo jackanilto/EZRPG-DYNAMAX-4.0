@@ -5,7 +5,7 @@ $__menu = [
         ['config.php', 'Nome e idioma', []], ['maintenance.php', 'Limpeza', []],
     ],
     'Jogadores' => [['members.php', 'Jogadores', ['edit_member.php', 'delete_member.php']], ['members.php?f=banidos', 'Banidos', ['-']]],
-    'Mundo' => [['register_monster.php', 'Monstros', []], ['items.php', 'Armas e armaduras', ['edit_item.php']]],
+    'Mundo' => [['register_monster.php', 'Monstros', []], ['items.php', 'Itens e poções', ['edit_item.php']], ['world.php', 'Cidade e minas', []]],
     'Aparência' => [['appearance.php', 'Tema e colunas', []], ['menu.php', 'Menu do jogo', []], ['addins.php', 'Módulos', []]],
     'Registros' => [['gmlog.php', 'Administradores', []], ['errorlog.php', 'Login recusado', []]],
 ];

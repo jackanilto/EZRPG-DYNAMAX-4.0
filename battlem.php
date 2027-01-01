@@ -4,6 +4,7 @@
 require_once 'lib.php';
 require_once 'lib/monster_ai.php';
 require_once 'lib/battle_view.php';
+require_once 'lib/wounds.php';
 define('PAGENAME', $lang['page_battle']);
 $player = check_user($secret_key, $db);
 
@@ -19,6 +20,13 @@ function plan(array $s)
     $s['next'] = MonsterAI::choose($s['foe'], $s['me'], $s['mem'], $s['int'], $s['pers']);
     $s['tell'] = MonsterAI::tell($s['foe']['name'], $s['next'], $s['int']);
     return $s;
+}
+
+/** Vida do monstro numa luta deixada parada por mais de 2 minutos. */
+function rested(array $s): int
+{
+    $idle = time() - ($s['at'] ?? time());
+    return $idle < 120 ? (int)$s['foe']['hp'] : regen_hp((int)$s['foe']['hp'], (int)$s['foe']['maxhp'], (int)($s['regen'] ?? REGEN_DEFAULT), $idle);
 }
 
 /** Encerra a luta e distribui prêmio ou perda. Roda dentro da transação. */
@@ -44,6 +52,16 @@ function finish($db, $p, array $s, string $how)
         $db->execute('update `monsters` set `kills`=`kills`+1 where `id`=?', [$mid]);
         $msg = "Você perdeu <b>$exp</b> de experiência e <b>$gold</b> de ouro.";
     }
+    if ($how === 'fuga' || $how === 'empate' || $how === 'interrompida') {
+        $hp = (int)$s['foe']['hp'];
+        if ($hp < $s['foe']['maxhp']) {
+            save_wound($db, $id, $mid, $hp);
+            $msg = '<b>' . e($s['foe']['name']) . "</b> ficou ferido, com <b>$hp</b> de " . $s['foe']['maxhp'] . ' de vida. Ele se recupera aos poucos e fica inteiro em <b>' . span(regen_left($hp, $s['foe']['maxhp'], $s['regen'] ?? REGEN_DEFAULT)) . '</b>.';
+        } else heal_wound($db, $id, $mid);
+    } else {
+        heal_wound($db, $id, $mid); // caiu ou venceu: na próxima luta ele está inteiro
+        if ($how === 'derrota') $msg .= ' O monstro descansou e está inteiro de novo.';
+    }
     if ($s['int'] >= 3) { // monstros instintivos não guardam lembrança entre lutas
         $mem = json_encode(MonsterAI::fade($s['mem']));
         $w = $how === 'derrota' ? 1 : 0;
@@ -65,17 +83,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($b) return ''; // já está lutando: volta para a luta atual
             $m = $db->row('select * from `monsters` where `id`=?', [$start]);
             if (!$m) return 'Esse monstro não existe.';
+            if ($w = busy($db, (int)$p['id'])) return $w;
             if ($p['hp'] <= 0) return $lang['error_dead'];
             if ($p['energy'] <= 0) return $lang['error_no_energy'];
             $g = gear($db, $p['id']);
             $int = max(1, min(10, (int)$m['intelligence']));
             $s = [
                 'monster' => (int)$m['id'], 'img' => $m['image_path'], 'gold' => (int)$m['gold'], 'int' => $int, 'pers' => $m['personality'],
-                'me'  => Battle::fighter($p + ['atk' => $g['weapon'], 'def' => $g['armour']]),
+                'me'  => Battle::fighter(buffed($db, $p) + ['atk' => $g['ataque'], 'def' => $g['defesa'], 'dano' => $g['dano'], 'prot' => $g['protecao']]),
                 'foe' => Battle::fighter(['hp' => $m['maxhp'], 'heals' => MonsterAI::heals($int)] + $m),
                 'mem' => load_memory($db, $p['id'], $m['id']), 'pmem' => MonsterAI::emptyMemory(),
-                'round' => 1, 'log' => [],
+                'round' => 1, 'log' => [], 'regen' => (int)$m['regen_min'], 'at' => time(),
             ];
+            $s['foe']['hp'] = wounds($db, (int)$p['id'])[(int)$m['id']] ?? $s['foe']['maxhp']; // continua ferido da última vez
             $s = plan($s);
             $db->execute('update `players` set `energy`=`energy`-1 where `id`=?', [(int)$p['id']]);
             $db->autoexecute('monster_battles', ['player_id' => (int)$p['id'], 'monster_id' => (int)$m['id'], 'state' => json_encode($s), 'started' => time()]);
@@ -84,11 +104,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         if (!$b) return 'Você não está em nenhuma luta.';
         $s = json_decode($b['state'], true);
+        $s['me']['maxhp'] = (int)$p['maxhp']; // vigor pode ter acabado
         $s['me']['hp'] = min($s['me']['maxhp'], (int)$p['hp']); // a vida que vale é a do banco
         if ($s['me']['hp'] <= 0) {
             finish($db, $p, $s, 'interrompida');
             return '';
         }
+
+        // Luta parada: enquanto o jogador esteve fora, o monstro se recuperou.
+        $rest = rested($s);
+        if ($rest > $s['foe']['hp']) {
+            $s['log'][] = ['r' => $s['round'], 'note' => $s['foe']['name'] . ' aproveitou a pausa e recuperou ' . ($rest - $s['foe']['hp']) . ' de vida.'];
+            $s['foe']['hp'] = $rest;
+        }
+        $s['at'] = time();
 
         $auto = $do === 'auto';
         $limit = max(1, (int)$setting->battle_round_limit);
@@ -96,12 +125,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($do === 'fugir') {
                 $chance = max(25, min(85, 50 + ($s['me']['agi'] - $s['foe']['agi']) * 3));
                 if (mt_rand(1, 100) <= $chance) {
-                    $db->execute('update `players` set `hp`=? where `id`=?', [$s['me']['hp'], (int)$p['id']]);
+                    $db->execute('update `players` set `hp`=least(`maxhp`,?) where `id`=?', [$s['me']['hp'], (int)$p['id']]);
                     finish($db, $p, $s, 'fuga');
                     return '';
                 }
                 $mine = 'defender'; // não conseguiu: fica em guarda
                 $s['log'][] = ['r' => $s['round'], 'note' => 'Você tentou fugir, mas não conseguiu!'];
+            } elseif ($do === 'pocao') {
+                $brew = battle_potion($db, (int)$p['id']);
+                if (!$brew) return 'Você não tem poção de vida.';
+                if (($s['brews'] ?? 0) >= BATTLE_POTIONS) return 'Limite de ' . BATTLE_POTIONS . ' poções por luta.';
+                if ($s['me']['hp'] >= $s['me']['maxhp']) return 'Sua vida já está cheia.';
+                $s['me']['brew'] = $brew['effectiveness'] / 100;
+                $s['me']['heals']++; // a poção não gasta o Recuperar
+                $mine = 'curar';
             } elseif ($auto) {
                 $mine = MonsterAI::choose($s['me'], $s['foe'], $s['pmem'], 6, 'equilibrado');
             } else {
@@ -109,6 +146,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             $foe = $s['next'];
             $ev = Battle::turn($s['me'], $s['foe'], $mine, $foe);
+            if (isset($s['me']['brew'])) {
+                unset($s['me']['brew']);
+                if (array_filter($ev, function ($x) { return $x['who'] === 'a' && $x['type'] === 'cura'; })) {
+                    $db->execute('delete from `items` where `id`=?', [(int)$brew['id']]);
+                    $s['brews'] = ($s['brews'] ?? 0) + 1;
+                } else $s['me']['heals']--; // caiu antes de beber: a poção continua no inventário
+            }
             $s['log'][] = ['r' => $s['round'], 'ev' => $ev];
             $s['mem'] = MonsterAI::observe($s['mem'], $mine);
             $s['pmem'] = MonsterAI::observe($s['pmem'], $foe);
@@ -117,14 +161,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$end) $s = plan($s);
         } while ($auto && !$end);
 
-        $db->execute('update `players` set `hp`=? where `id`=?', [$s['me']['hp'], (int)$p['id']]);
+        $db->execute('update `players` set `hp`=least(`maxhp`,?) where `id`=?', [$s['me']['hp'], (int)$p['id']]);
         if ($end) finish($db, $p, $s, $end);
         else $db->execute('update `monster_battles` set `state`=? where `player_id`=?', [json_encode($s), (int)$p['id']]);
         return '';
     });
     if ($error) {
         flash($error, false);
-        go('monster.php');
+        go($db->getone('select 1 from `monster_battles` where `player_id`=?', [(int)$player->id]) ? 'battlem.php' : 'monster.php');
     }
     go('battlem.php');
 }
@@ -169,9 +213,12 @@ if (!$b) {
     if (!$m) go('monster.php');
     $k = $db->row('select * from `monster_memory` where `player_id`=? and `monster_id`=?', [(int)$player->id, (int)$m['id']]);
     $f = Battle::fighter(['hp' => $m['maxhp']] + $m);
+    $f['hp'] = wounds($db, (int)$player->id)[(int)$m['id']] ?? $f['maxhp'];
     page_top();
     echo '<div class="arena solo">' . fighter_card($f, monster_img($m['image_path'])) . '<div class="ficha painel"><p><b>Inteligência:</b> ' . dots($m['intelligence']) . ' (' . MonsterAI::intLabel((int)$m['intelligence']) . ')<br><b>Estilo:</b> '
         . e(MonsterAI::PERSONALITIES[$m['personality']]['label'] ?? 'Equilibrado') . '<br><b>Força:</b> ' . (int)$m['strength'] . ' &nbsp; <b>Vitalidade:</b> ' . (int)$m['vitality'] . ' &nbsp; <b>Agilidade:</b> ' . (int)$m['agility'] . '</p>';
+    echo '<p><b>Recuperação:</b> de zero a cheio em ' . span($m['regen_min'] * 60) . '</p>';
+    if ($f['hp'] < $f['maxhp']) echo '<p class="ferido">' . icon('heart') . ' Ainda está ferido da última luta: <b>' . $f['hp'] . '</b> de ' . $f['maxhp'] . '. Fica inteiro em <b>' . span(regen_left($f['hp'], $f['maxhp'], (int)$m['regen_min'])) . '</b>.</p>';
     if ($k) echo '<p>Vocês já lutaram <b>' . (int)$k['fights'] . '</b> vez(es), e ele se lembra de como você luta. Varie os golpes.</p>';
     echo '<form method="post" action="battlem.php"><input type="hidden" name="monster" value="' . (int)$m['id'] . '"><button class="btn">' . icon('arena') . 'Começar a luta (1 de energia)</button></form><p><a href="monster.php">Escolher outro</a></p></div></div>';
     page_bottom();
@@ -180,7 +227,9 @@ if (!$b) {
 
 // Luta em andamento
 $s = json_decode($b['state'], true);
+$s['me']['maxhp'] = (int)$player->maxhp;
 $s['me']['hp'] = min($s['me']['maxhp'], (int)$player->hp);
+$s['foe']['hp'] = rested($s);
 $tips = [
     'atacar' => 'Equilibrado', 'pesado' => 'Muito dano, erra mais. Perde para a defesa',
     'rapido' => 'Quase não erra e fura a defesa', 'defender' => 'Reduz o dano e contra-ataca golpe pesado',
@@ -198,6 +247,8 @@ foreach (Battle::ACTIONS as $a) {
     $label = Battle::LABELS[$a] . ($a === 'curar' ? ' (' . (int)$s['me']['heals'] . ')' : '');
     echo "<button name=\"acao\" value=\"$a\"$off>" . icon($icons[$a]) . "<b>$label</b><small>{$tips[$a]}</small></button>";
 }
-echo '</form><form method="post" action="battlem.php" class="extras"><button class="btn claro" name="acao" value="auto">' . icon('auto') . 'Lutar no automático</button> <button class="btn claro" name="acao" value="fugir">' . icon('run') . 'Tentar fugir</button></form>';
+$brew = battle_potion($db, (int)$player->id);
+$can = $brew && ($s['brews'] ?? 0) < BATTLE_POTIONS && $s['me']['hp'] < $s['me']['maxhp'];
+echo '</form><form method="post" action="battlem.php" class="extras">' . ($brew ? '<button class="btn claro" name="acao" value="pocao"' . ($can ? '' : ' disabled') . '><img class="mini-pocao" src="' . potion_img('vida') . '" alt="">' . e($brew['name']) . ' (' . (int)$brew['n'] . ')</button> ' : '') . '<button class="btn claro" name="acao" value="auto">' . icon('auto') . 'Lutar no automático</button> <button class="btn claro" name="acao" value="fugir" title="O monstro continua ferido, mas se recupera com o tempo">' . icon('run') . 'Tentar fugir</button></form>';
 show_log($s);
 page_bottom();

@@ -46,6 +46,8 @@ final class Battle
             'agi'   => max(1, (int)($d['agility'] ?? 1)),
             'atk'   => max(0, (int)($d['atk'] ?? 0)),
             'def'   => max(0, (int)($d['def'] ?? 0)),
+            'dano'  => max(0, min(50, (int)($d['dano'] ?? 0))), // % a mais de dano causado
+            'prot'  => max(0, min(50, (int)($d['prot'] ?? 0))), // % a menos de dano recebido
             'heals' => max(0, (int)($d['heals'] ?? 2)),
         ];
     }
@@ -56,6 +58,8 @@ final class Battle
         $max = $a['str'] * 2 + $a['atk'] - $b['def'];
         $vit = max(0, $b['vit'] - $a['vit']);
         $max = max(2, $max - (int)($max * $vit / ($a['vit'] + $b['vit'])));
+        // Luvas, anel, elmo etc. Lutas salvas antes da 5.3 não têm esses campos.
+        $max = max(2, (int)round($max * (1 + ($a['dano'] ?? 0) / 100) * (1 - ($b['prot'] ?? 0) / 100)));
         return [max(1, $max - 4), $max];
     }
 
@@ -93,7 +97,7 @@ final class Battle
 
     public static function healAmount(array $f): int
     {
-        return min($f['maxhp'] - $f['hp'], (int)ceil($f['maxhp'] * self::HEAL_RATE));
+        return min($f['maxhp'] - $f['hp'], (int)ceil($f['maxhp'] * ($f['brew'] ?? self::HEAL_RATE)));
     }
 
     public static function allowed(array $f): array
