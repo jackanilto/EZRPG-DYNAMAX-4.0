@@ -11,7 +11,7 @@ const REGEN_DEFAULT = 120;
 
 // Logo depois de atualizar, o cache do PHP pode ainda usar o core.php antigo por
 // alguns instantes. Por isso o banco também é conferido aqui.
-if (isset($db, $setting) && (int)($setting->db_version ?? 0) < 54) {
+if (isset($db, $setting) && (int)($setting->db_version ?? 0) < 55) {
     require_once __DIR__ . '/upgrade.php';
     upgrade_db($db);
     $setting->db_version = DB_VERSION;

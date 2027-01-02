@@ -1,8 +1,10 @@
-# RPG Dynamax
+<p align="center"><img src="docs/imagens/logo.svg" alt="Reino de Arthan" width="480"></p>
 
-RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#18-créditos).
+# Reino de Arthan
 
-**Versão atual: 5.4** (01/01/2027)
+RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#19-créditos).
+
+**Versão atual: 5.5.1** (01/01/2027)
 
 ![Luta contra a Águia de Fogo](docs/imagens/batalha.jpg)
 
@@ -17,16 +19,17 @@ RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem 
 7. [Economia e poções](#7-economia-e-poções)
 8. [Exploração](#8-exploração)
 9. [Cidade, mina, caça e pesca](#9-cidade-mina-caça-e-pesca)
-10. [Comunidade](#10-comunidade)
-11. [Visual e celular](#11-visual-e-celular)
-12. [Painel de administração](#12-painel-de-administração)
-13. [Tarefas automáticas](#13-tarefas-automáticas)
-14. [Segurança](#14-segurança)
-15. [Instalação e atualização](#15-instalação-e-atualização)
-16. [Onde mexer no código](#16-onde-mexer-no-código)
-17. [Histórico de modificações](#17-histórico-de-modificações)
-18. [Créditos](#18-créditos)
-19. [Licença e uso livre](#19-licença-e-uso-livre)
+10. [Forja e materiais](#10-forja-e-materiais)
+11. [Comunidade](#11-comunidade)
+12. [Visual e celular](#12-visual-e-celular)
+13. [Painel de administração](#13-painel-de-administração)
+14. [Tarefas automáticas](#14-tarefas-automáticas)
+15. [Segurança](#15-segurança)
+16. [Instalação e atualização](#16-instalação-e-atualização)
+17. [Onde mexer no código](#17-onde-mexer-no-código)
+18. [Histórico de modificações](#18-histórico-de-modificações)
+19. [Créditos](#19-créditos)
+20. [Licença e uso livre](#20-licença-e-uso-livre)
 
 ## 1. Especificações
 
@@ -39,7 +42,7 @@ RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem 
 | Dependências externas | Nenhuma biblioteca para instalar. Fontes e ícones já vêm no pacote |
 | Idiomas | Português e inglês. Parte dos textos novos existe só em português |
 | Temas | 7: Dynamax (padrão) e os clássicos Pro Light, Pro Dark, Black Dream, Minimal, scifi e Default |
-| Conteúdo inicial | 10 monstros, 5 armas, 29 armaduras e acessórios, 7 poções, 18 animais e peixes e 5 minas |
+| Conteúdo inicial | 10 monstros, 5 armas, 29 armaduras e acessórios, 7 poções, 18 animais e peixes, 5 minas e 9 materiais |
 | Instalação | Pelo navegador, com `install.php` |
 
 ![Tela de entrada](docs/imagens/login.jpg)
@@ -231,7 +234,8 @@ São 100 buscas por dia. Quando acabam, a tela mostra quanto falta para voltarem
 | Energia | 8% |
 | Pontos de atributo | 2% |
 | Poção sorteada | 4% |
-| Nada | 34% |
+| Madeira | 20% |
+| Nada | 14% |
 
 ![Exploração](docs/imagens/explorar.jpg)
 
@@ -293,7 +297,48 @@ Compra o que foi caçado e pescado. O preço de cada produto muda todo dia, entr
 
 ![Feira](docs/imagens/feira.jpg)
 
-## 10. Comunidade
+## 10. Forja e materiais
+
+Na forja o jogador cria peças, melhora as que já tem e desmancha caça e pesca.
+
+![Forja](docs/imagens/forja.jpg)
+
+### Materiais
+
+| Material | De onde vem | Preço no ferreiro |
+|---|---|---|
+| Madeira | Exploração | 6 |
+| Carvão | Todas as minas | 8 |
+| Ferro | Minas de carvão e de ferro | 15 |
+| Prata | Mina de prata | 40 |
+| Pepita de ouro | Mina de ouro | 90 |
+| Couro | Desmanchar caça | 12 |
+| Escama | Desmanchar pesca | 12 |
+| Essência | Vencer monstros até 3 níveis abaixo do seu, ou mais fortes | 60 |
+| Cristal | Mina de cristal | 350 |
+
+- Um turno completo na mina rende 12 do minério principal (4 na de cristal) e 6 do secundário. Turnos menores rendem menos, como no pagamento.
+- Cada animal ou peixe pode ser vendido na feira ou desmanchado, e a tela mostra quanto daria dos dois jeitos.
+
+### Criar
+
+Custa um quarto do preço da loja, mais os materiais. A receita sai do espaço e do preço da peça, então o que for cadastrado no painel já pode ser criado. Há 15% de chance de sair uma obra-prima, já em +2.
+
+![Criar](docs/imagens/forja-criar.jpg)
+
+### Melhorar até +10
+
+| Para | +1 a +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 |
+|---|---|---|---|---|---|---|---|---|
+| Chance | 100% | 90% | 80% | 70% | 60% | 50% | 40% | 30% |
+
+- Falhar gasta os materiais. De +5 em diante, também tira um nível, mas nunca abaixo de +3.
+- Um cristal por tentativa impede a perda de nível.
+- A peça nunca quebra.
+- Cada nível soma 3% ao ataque ou à defesa da peça (no mínimo 0,2), ou 0,1% às peças de porcentagem.
+- O nível acompanha a peça no mercado, e a loja paga 10% a mais por nível.
+
+## 11. Comunidade
 
 - **Fórum** com categorias, tópicos fixos e trancados, citação, imagens e vídeos do YouTube.
 - **Mensagens** entre jogadores.
@@ -308,7 +353,27 @@ Compra o que foi caçado e pescado. O preço de cada produto muda todo dia, entr
 
 ![Minha conta](docs/imagens/conta.jpg)
 
-## 11. Visual e celular
+## 12. Visual e celular
+
+### Animações
+
+Feitas só com SVG, CSS e um pouco de JavaScript, sem vídeo nem biblioteca externa. O personagem usa as cores do que está equipado: bronze, aço ou ouro.
+
+| Explorar e caçar | Mina |
+|---|---|
+| ![Andando](docs/imagens/anim-andar.gif) | ![Minerando](docs/imagens/anim-mina.gif) |
+
+| Forja | Pesca |
+|---|---|
+| ![Forjando](docs/imagens/anim-forja.gif) | ![Pescando](docs/imagens/anim-pesca.gif) |
+
+Na luta, cada golpe do último turno é mostrado na ordem, com avanço, corte, tremor e número de dano:
+
+![Luta](docs/imagens/anim-luta.gif)
+
+Na cidade, o personagem passeia pela rua. Quem pede menos movimento no sistema do aparelho vê tudo parado.
+
+O logo fica em `images/logo.svg` e o ícone da aba em `images/icone.svg`. O logo aparece enquanto o nome for Reino de Arthan; com outro nome em **Painel > Nome e idioma**, aparece o texto.
 
 O tema **Dynamax** tira as cores das artes dos monstros: fundo escuro e destaques cor de brasa.
 
@@ -328,7 +393,7 @@ Dentro do jogo, a página **Como jogar** explica golpes, atributos e a inteligê
 
 ![Como jogar](docs/imagens/ajuda.jpg)
 
-## 12. Painel de administração
+## 13. Painel de administração
 
 Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, editar exige 85 e mudar nome e idioma exige 90.
 
@@ -346,7 +411,7 @@ Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, edit
 
 **Itens e poções:** armas, armaduras e acessórios, com o espaço de cada peça, poções, com efeito, força e duração, e animais e peixes, com lugar, raridade e preço.
 
-**Cidade e minas:** nome da cidade, e nível e pagamento de cada mina.
+**Cidade e minas:** nome da cidade, e nível, pagamento e minério de cada mina.
 
 ![Editar poção](docs/imagens/painel-pocao.jpg)
 
@@ -356,7 +421,7 @@ Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, edit
 
 O painel cuida ainda de menu do jogo, módulos, limpeza e registros.
 
-## 13. Tarefas automáticas
+## 14. Tarefas automáticas
 
 Ficam em **Painel > Regras do jogo > Tarefas automáticas**, com o endereço pronto, o comando para Windows e para Linux ou cPanel, e o botão **Executar agora**.
 
@@ -370,7 +435,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 
 ![Tarefas automáticas](docs/imagens/painel-tarefas.jpg)
 
-## 14. Segurança
+## 15. Segurança
 
 - Senhas guardadas com bcrypt. As antigas são convertidas no primeiro login.
 - Proteção contra requisições forjadas (CSRF) em todos os formulários.
@@ -381,7 +446,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 - Preços e donos dos itens vêm sempre do banco, nunca do formulário.
 - A senha do banco fica em `config.local.php`, fora do Git.
 
-## 15. Instalação e atualização
+## 16. Instalação e atualização
 
 **Do zero**
 
@@ -389,7 +454,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 2. Envie os arquivos para o servidor.
 3. Abra `seusite/install.php`, preencha e clique em **Instalar ou atualizar**.
 4. Apague o `install.php`.
-5. Configure as [tarefas automáticas](#13-tarefas-automáticas).
+5. Configure as [tarefas automáticas](#14-tarefas-automáticas).
 
 **Da versão 4.0 em diante**
 
@@ -407,7 +472,7 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 4. Abra `install.php` e informe o mesmo banco. Jogadores, itens, fórum e mensagens são mantidos.
 5. Apague o `install.php`.
 
-## 16. Onde mexer no código
+## 17. Onde mexer no código
 
 | Quero mudar | Arquivo |
 |---|---|
@@ -415,6 +480,8 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 | Ferimentos e recuperação dos monstros | `lib/wounds.php` |
 | Espaços de equipamento e o que cada um dá | `lib/equipment.php` |
 | Desenhos dos itens | `images/items/` |
+| Materiais, receitas e chances da forja | `lib/forge.php` |
+| Personagem e cenas animadas | `lib/scene.php` e a seção Cenas de `templates/game.css` |
 | Pagamento da mina, saídas, chances e preços da feira | `lib/work.php` |
 | Mapa da cidade | `images/city/cidade.svg` |
 | Poções, bufs e limites de uso | `lib/potions.php` |
@@ -432,7 +499,7 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 | Visual do painel | `gm/admin.css` |
 | Tabelas e dados iniciais | `lib/migrate.php` e `lib/upgrade.php` |
 
-## 17. Histórico de modificações
+## 18. Histórico de modificações
 
 A cada mudança no jogo:
 
@@ -440,6 +507,26 @@ A cada mudança no jogo:
 2. Atualize a seção da característica que mudou e a versão no início deste arquivo.
 3. Troque a foto em `docs/imagens/`, mantendo o mesmo nome, se a tela mudou.
 4. Atualize `$version` em `config.php`.
+
+### 5.5.1 (01/01/2027)
+
+- O jogo ganhou nome próprio: **Reino de Arthan**, escolhido por Janilto. Antes era RPG Dynamax.
+- Logo na entrada e no topo, e ícone na aba do navegador.
+- Quem ainda usava o nome antigo passa para o novo sozinho. Um nome próprio escolhido no painel é mantido.
+
+### 5.5 (01/01/2027)
+
+**Novo**
+
+- Forja: criar peças, melhorar até +10 e desmanchar caça e pesca. Escolha de Janilto.
+- 9 materiais, vindos da mina, da caça, da pesca, da exploração e dos monstros.
+- Personagem animado na exploração, caça, pesca, mina, forja e cidade, com as cores do equipamento.
+- Lutas contra monstros animadas golpe a golpe.
+
+**Mudou**
+
+- A mina paga em ouro e também em minério.
+- Parte das buscas que não achavam nada agora rende madeira.
 
 ### 5.4 (01/01/2027)
 
@@ -558,7 +645,7 @@ A cada mudança no jogo:
 - ADOdb de 2009, trocado por `lib/database.php`.
 - Arquivos que expunham dados do servidor ou de pessoas: `example.php`, `error_log`, `SQL.sql` e `SQL_OLD.sql`.
 
-## 18. Créditos
+## 19. Créditos
 
 | Quem | O que fez | Onde encontrar |
 |---|---|---|
@@ -568,7 +655,7 @@ A cada mudança no jogo:
 | **CheapDevotion** | Coautor do painel original: itens, banimentos, menus, temas e colunas | Citado em arquivos de `gm/` |
 | **Zen** | Cadastro de monstros original | Citado em `gm/register_monster.php` |
 | **Matthew James Taylor** | Modelo de colunas usado nos temas clássicos | [matthewjamestaylor.com](http://matthewjamestaylor.com) |
-| **Janilto Oliveira (Janiltojack)** | RPG Dynamax: tradução, personalização e direção do projeto | [GitHub](https://github.com/jackanilto) |
+| **Janilto Oliveira (Janiltojack)** | Reino de Arthan (antes RPG Dynamax): tradução, personalização e direção do projeto | [GitHub](https://github.com/jackanilto) |
 | **Claude, da Anthropic** | Programação das versões 4.0 a 5.0, a pedido de Janilto | |
 | **Huerta Tipográfica** | Fontes Alegreya e Alegreya Sans (licença OFL) | [GitHub](https://github.com/huertatipografica/Alegreya) |
 | **Lucide** | Ícones (licença ISC) | [lucide.dev](https://lucide.dev) |
@@ -579,7 +666,7 @@ Se você participou e não está na lista, abra uma issue que o seu nome entra.
 
 ![Página de créditos](docs/imagens/creditos.jpg)
 
-## 19. Licença e uso livre
+## 20. Licença e uso livre
 
 Pode baixar, usar, estudar, modificar e republicar. O arquivo `LICENSE.txt`, que veio com o projeto, é a [Creative Commons BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), e ela pede três coisas:
 

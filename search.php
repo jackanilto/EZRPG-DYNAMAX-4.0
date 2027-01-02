@@ -1,6 +1,7 @@
 <?php
 /** Exploração. */
 require_once 'lib.php';
+require_once 'lib/scene.php';
 define('PAGENAME', $lang['page_search']);
 $player = check_user($secret_key, $db);
 
@@ -40,6 +41,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } elseif ($n >= 20 && ($m = $db->row('select `id`,`username` from `monsters` where `level` between ? and ? order by rand() limit 1', [$player->level - 3, $player->level + 2]))) {
         $msg = 'Você deu de cara com <b>' . e($m['username']) . '</b>! <a class="btn" href="battlem.php?m=' . (int)$m['id'] . '">Enfrentar</a>';
         $img = 'surprised';
+    } elseif ($n <= 12) {
+        $v = mt_rand(1, 3);
+        give_material($db, $id, 'madeira', $v);
+        $msg = 'Você juntou ' . materials_text(['madeira' => $v]) . ' para a <a href="forge.php">forja</a>.';
+        $img = 'smile';
     } else {
         $msg = 'Você não encontrou nada desta vez.';
         $img = 'sad';
@@ -49,11 +55,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 $left = strtotime('tomorrow') - time();
 [$msg, $img] = $_SESSION['found'] ?? ($player->search > 0 ? ['Para onde você quer ir?', 'cool'] : ['Você já explorou tudo por hoje.', 'sleepy']);
+$moved = isset($_SESSION['found']);
 unset($_SESSION['found']);
 page_top();
+echo scene(equipped($db, (int)$player->id), $moved ? 'anda' : 'parado', 'floresta', $moved ? 2000 : 0);
 ?>
 <section class="painel"><p class="suave">Buscas restantes hoje: <b><?= (int)$player->search ?></b></p>
-<div class="achado" role="status"><img src="images/<?= $img ?>.png" alt=""><?= $msg ?></div>
+<div class="achado<?= $moved ? ' surge' : '' ?>" role="status"><img src="images/<?= $img ?>.png" alt=""><?= $msg ?></div>
 <?php if ($player->search > 0): ?><form method="post" action="search.php" class="bussola">
 <button class="btn n" name="move" value="n">Norte</button>
 <button class="btn o" name="move" value="o">Oeste</button><span class="meio"><?= icon('explore') ?></span><button class="btn l" name="move" value="l">Leste</button>

@@ -5,9 +5,9 @@
  * copie este arquivo com o nome config.local.php e troque os valores.
  */
 $config_server = 'localhost';
-$config_database = 'rpg_dynamax';
+$config_database = 'reino_de_arthan';
 $config_username = 'root';
 $config_password = '';
 $secret_key = 'troque-por-um-texto-longo-e-aleatorio';
 $config_language = 'pt_br';
-$config_name = 'RPG DynaMax';
+$config_name = 'Reino de Arthan';

@@ -21,15 +21,15 @@ const STATS = ['ataque' => 'Ataque', 'defesa' => 'Defesa', 'dano' => 'Dano causa
 /** Peças em uso: [espaço => item]. */
 function equipped($db, int $player): array
 {
-    return array_column($db->execute("select i.`id`, b.`id` as `bid`, b.`name`, b.`description`, b.`type`, b.`slot`, b.`effectiveness`, b.`price`, b.`effect`, b.`duration` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`player_id`=? and i.`status`='equipped' and b.`slot`<>'' order by b.`effectiveness`", [$player])->all(), null, 'slot');
+    return array_column($db->execute("select i.`id`, i.`plus`, b.`id` as `bid`, b.`name`, b.`description`, b.`type`, b.`slot`, b.`effectiveness`, b.`price`, b.`effect`, b.`duration` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`player_id`=? and i.`status`='equipped' and b.`slot`<>'' order by b.`effectiveness`", [$player])->all(), null, 'slot');
 }
 
 /** Soma das peças em uso: ataque, defesa, dano (%) e protecao (%). */
 function gear($db, $id): array
 {
     $g = ['ataque' => 0, 'defesa' => 0, 'dano' => 0, 'protecao' => 0];
-    foreach (equipped($db, (int)$id) as $slot => $x) if (isset(SLOTS[$slot])) $g[SLOTS[$slot]['da']] += (int)$x['effectiveness'];
-    return $g;
+    foreach (equipped($db, (int)$id) as $slot => $x) if (isset(SLOTS[$slot])) $g[SLOTS[$slot]['da']] += item_value($x);
+    return array_map(function ($v) { return round($v, 1); }, $g);
 }
 
 /** Coloca a peça no espaço dela, tirando a que estava lá; se já está em uso, tira. */
@@ -45,13 +45,29 @@ function toggle_item($db, int $player, int $item): bool
     });
 }
 
+/** Força da peça, já com a melhoria da forja. */
+function item_value(array $x): float
+{
+    $pct = in_array(SLOTS[$x['slot']]['da'] ?? '', ['dano', 'protecao'], true);
+    return round($x['effectiveness'] + ($pct ? 0.1 : max(0.2, $x['effectiveness'] * 0.03)) * (int)($x['plus'] ?? 0), 1);
+}
+
+/** 10 ou 10,5 */
+function num($v): string { return number_format($v, $v == (int)$v ? 0 : 1, ',', '.'); }
+
+/** "Espada curta +3" */
+function item_name(array $x): string { return $x['name'] . (empty($x['plus']) ? '' : ' +' . (int)$x['plus']); }
+
+/** Etiqueta com o nível de melhoria, para o canto do quadro. */
+function plus_tag(array $x): string { return empty($x['plus']) ? '' : '<em>+' . (int)$x['plus'] . '</em>'; }
+
 /** "Ataque +10", "Proteção +3%" ou o efeito da poção. */
 function item_text(array $x): string
 {
     if ($x['type'] === 'potion') return potion_text($x);
     if ($x['type'] === 'goods') return goods_text($x);
     $s = SLOTS[$x['slot']]['da'] ?? ($x['type'] === 'weapon' ? 'ataque' : 'defesa');
-    return STATS[$s] . ' +' . (int)$x['effectiveness'] . (in_array($s, ['dano', 'protecao'], true) ? '%' : '');
+    return STATS[$s] . ' +' . num(item_value($x)) . (in_array($s, ['dano', 'protecao'], true) ? '%' : '');
 }
 
 /** Nome do tipo: "Elmo", "Arma", "Poção". */
@@ -65,9 +81,9 @@ function item_kind(array $x): string
 function item_diff(array $x, array $on): string
 {
     if ($x['type'] === 'potion' || $x['type'] === 'goods') return '';
-    $d = (int)$x['effectiveness'] - (int)($on[$x['slot']]['effectiveness'] ?? 0);
+    $d = round(item_value($x) - (isset($on[$x['slot']]) ? item_value($on[$x['slot']]) : 0), 1);
     if (!$d) return '<span class="suave">Igual ao seu</span>';
-    return '<span class="' . ($d > 0 ? 'ganho' : 'perda') . '">' . ($d > 0 ? '+' : '−') . abs($d) . (in_array(SLOTS[$x['slot']]['da'] ?? '', ['dano', 'protecao'], true) ? '%' : '') . (isset($on[$x['slot']]) ? ' que o seu' : ', espaço vazio') . '</span>';
+    return '<span class="' . ($d > 0 ? 'ganho' : 'perda') . '">' . ($d > 0 ? '+' : '−') . num(abs($d)) . (in_array(SLOTS[$x['slot']]['da'] ?? '', ['dano', 'protecao'], true) ? '%' : '') . (isset($on[$x['slot']]) ? ' que o seu' : ', espaço vazio') . '</span>';
 }
 
 /** Bronze, aço ou ouro, conforme o preço. */

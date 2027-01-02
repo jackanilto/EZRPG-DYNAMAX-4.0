@@ -35,7 +35,7 @@ function potion_text(array $item): string
 function expire_buffs($db): void
 {
     global $setting;
-    if ((int)($setting->db_version ?? 0) < 54) { // cache antigo do PHP logo após atualizar
+    if ((int)($setting->db_version ?? 0) < 55) { // cache antigo do PHP logo após atualizar
         require_once __DIR__ . '/upgrade.php';
         upgrade_db($db);
         $setting->db_version = DB_VERSION;

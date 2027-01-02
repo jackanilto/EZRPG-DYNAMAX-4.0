@@ -44,10 +44,10 @@ final class Battle
             'str'   => max(1, (int)($d['strength'] ?? 1)),
             'vit'   => max(1, (int)($d['vitality'] ?? 1)),
             'agi'   => max(1, (int)($d['agility'] ?? 1)),
-            'atk'   => max(0, (int)($d['atk'] ?? 0)),
-            'def'   => max(0, (int)($d['def'] ?? 0)),
-            'dano'  => max(0, min(50, (int)($d['dano'] ?? 0))), // % a mais de dano causado
-            'prot'  => max(0, min(50, (int)($d['prot'] ?? 0))), // % a menos de dano recebido
+            'atk'   => max(0, (float)($d['atk'] ?? 0)),
+            'def'   => max(0, (float)($d['def'] ?? 0)),
+            'dano'  => max(0, min(50, (float)($d['dano'] ?? 0))), // % a mais de dano causado
+            'prot'  => max(0, min(50, (float)($d['prot'] ?? 0))), // % a menos de dano recebido
             'heals' => max(0, (int)($d['heals'] ?? 2)),
         ];
     }

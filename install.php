@@ -1,6 +1,6 @@
 <?php
 /**
- * Instalador e atualizador do RPG Dynamax. Abra no navegador uma única vez.
+ * Instalador e atualizador do Reino de Arthan. Abra no navegador uma única vez.
  * Depois de concluir ele cria config.local.php e se tranca sozinho.
  */
 ini_set('display_errors', '0');
@@ -45,7 +45,7 @@ if (!$locked && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $cfg = "<?php\n// Criado pelo install.php. Não envie este arquivo ao GitHub.\n";
         foreach (['config_server' => $in('server', 'localhost'), 'config_database' => $in('base'), 'config_username' => $in('user'),
                   'config_password' => (string)($_POST['pass'] ?? ''), 'secret_key' => bin2hex(random_bytes(32)),
-                  'config_language' => 'pt_br', 'config_name' => $in('game', 'RPG DynaMax')] as $k => $v) {
+                  'config_language' => 'pt_br', 'config_name' => $in('game', 'Reino de Arthan')] as $k => $v) {
             $cfg .= "\$$k = " . var_export($v, true) . ";\n";
         }
         if (file_put_contents($local, $cfg, LOCK_EX) === false) throw new RuntimeException('Não consegui gravar config.local.php.');
@@ -59,7 +59,7 @@ if (!$locked && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 ?><!DOCTYPE html>
-<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instalação do RPG Dynamax</title>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instalação do Reino de Arthan</title>
 <style>
 body{font:15px/1.5 Tahoma,Verdana,sans-serif;background:#eff2f3;color:#333;margin:0;padding:24px}
 main{max-width:520px;margin:auto;background:#fff;border:1px solid #dfdfdf;border-radius:8px;padding:24px}
@@ -75,7 +75,7 @@ small{color:#666}.erro{background:#fdecea;color:#8a1f11;padding:10px 12px;border
 <h1>Tudo pronto</h1><p>Por segurança, apague o arquivo <b>install.php</b> do servidor.</p>
 <p><a href="index.php">Entrar no jogo</a></p><details><summary>O que foi feito (<?= count($done) ?>)</summary><ul><?php foreach ($done as $d) echo '<li>' . $h($d) . '</li>'; ?></ul></details>
 <?php else: ?>
-<h1>Instalação do RPG Dynamax</h1>
+<h1>Instalação do Reino de Arthan</h1>
 <p>Serve para instalar do zero ou atualizar um jogo existente. <b>Se já tem jogadores, faça um backup do banco antes.</b></p>
 <?php if ($err) echo '<div class="erro">' . $h($err) . '</div>'; ?>
 <form method="post">
@@ -85,7 +85,7 @@ small{color:#666}.erro{background:#fdecea;color:#8a1f11;padding:10px 12px;border
 <label for="user">Usuário do banco</label><input id="user" name="user" required value="<?= $h($in('user')) ?>">
 <label for="pass">Senha do banco</label><input id="pass" name="pass" type="password" autocomplete="off">
 <h2>Jogo</h2>
-<label for="game">Nome do jogo</label><input id="game" name="game" value="<?= $h($in('game', 'RPG DynaMax')) ?>">
+<label for="game">Nome do jogo</label><input id="game" name="game" value="<?= $h($in('game', 'Reino de Arthan')) ?>">
 <h2>Administrador</h2>
 <small>Ao atualizar um jogo que já tem administrador, pode deixar em branco. Se o nome já existir, a senha dele será trocada.</small>
 <label for="admin">Nome</label><input id="admin" name="admin" value="<?= $h($in('admin')) ?>">

@@ -2,7 +2,7 @@
 /** Tema Dynamax: topo, menu e início da área principal. */
 $__now = basename($_SERVER['SCRIPT_NAME']);
 $__now = ['battlem.php' => 'monster.php', 'market_sell.php' => 'market.php', 'profile.php' => 'members.php', 'stat_points.php' => 'home.php', 'fair.php' => 'hunt.php'][$__now] ?? $__now;
-$__ic = ['home.php' => 'home', 'city.php' => 'city', 'mine.php' => 'mine', 'hunt.php' => 'fish', 'log.php' => 'log', 'inventory.php' => 'bag', 'bank.php' => 'bank', 'hospital.php' => 'hospital', 'monster.php' => 'monster', 'battle.php' => 'arena', 'search.php' => 'explore', 'shop.php' => 'shop', 'market.php' => 'market', 'mail.php' => 'mail', 'members.php' => 'users', 'forum.php' => 'forum', 'custom.php' => 'account', 'help.php' => 'help', 'logout.php' => 'logout'];
+$__ic = ['home.php' => 'home', 'city.php' => 'city', 'mine.php' => 'mine', 'forge.php' => 'forge', 'hunt.php' => 'fish', 'log.php' => 'log', 'inventory.php' => 'bag', 'bank.php' => 'bank', 'hospital.php' => 'hospital', 'monster.php' => 'monster', 'battle.php' => 'arena', 'search.php' => 'explore', 'shop.php' => 'shop', 'market.php' => 'market', 'mail.php' => 'mail', 'members.php' => 'users', 'forum.php' => 'forum', 'custom.php' => 'account', 'help.php' => 'help', 'logout.php' => 'logout'];
 $__css = 'templates/themes/Dynamax/style.css';
 ?><!DOCTYPE html>
 <html lang="<?= $config_language === 'en' ? 'en' : 'pt-br' ?>">
@@ -11,6 +11,7 @@ $__css = 'templates/themes/Dynamax/style.css';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d1214">
 <title><?= e(PAGENAME) ?> - <?= e($config_name) ?></title>
+<link rel="icon" href="images/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="templates/game.css?v=<?= filemtime('templates/game.css') ?>">
 <link rel="stylesheet" href="<?= $__css ?>?v=<?= filemtime($__css) ?>">
 <script src="lib/script.js?v=<?= filemtime('lib/script.js') ?>" defer></script>
@@ -18,7 +19,7 @@ $__css = 'templates/themes/Dynamax/style.css';
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="hud"><div class="hud-dentro">
-<a class="marca" href="home.php"><?= e($config_name) ?></a>
+<a class="marca" href="home.php"><?= brand() ?></a>
 <div class="vitais">
 <div class="vital hp" title="<?= $lang['keyword_hp'] ?>"><?= icon('heart', $lang['keyword_hp']) . bar($player->hp, $player->maxhp, 'vida') ?></div>
 <div class="vital en" title="<?= $lang['keyword_energy'] ?>"><?= icon('bolt', $lang['keyword_energy']) . bar($player->energy, $player->maxenergy, 'energia') ?></div>

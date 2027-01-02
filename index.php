@@ -40,7 +40,7 @@ require_once("templates/themes/" . $setting->theme . "/header.php");
 ?>
 <div class="entrada">
 <section class="capa"><div class="fotos" aria-hidden="true"><img src="images/monsters/LobMan.jpg" alt=""><img src="images/monsters/aguia_fire.jpg" alt=""><img src="images/monsters/Crystal_lord.jpg" alt=""></div>
-<div class="texto"><h1>Bem-vindo(a) ao <?=e($config_name)?></h1>
+<div class="texto"><h1><?= brand('Bem-vindo(a) ao ') ?></h1>
 <p>Prepare-se para uma jornada de batalhas, conquistas e glória. Cuidado: aqui os monstros aprendem como você luta.</p></div></section>
 <section class="painel"><h2><?=$lang['keyword_login']?></h2>
 <?php if ($error) echo '<div class="aviso erro" role="alert">' . $errormsg . '</div>'; ?>

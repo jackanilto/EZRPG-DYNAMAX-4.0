@@ -17,6 +17,7 @@ $__ban = $__now === 'members.php' && str_in($_GET, 'f') === 'banidos';
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e(PAGENAME) ?> - Painel</title>
+<link rel="icon" href="../images/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="admin.css?v=<?= filemtime(__DIR__ . '/admin.css') ?>">
 </head>
 <body>

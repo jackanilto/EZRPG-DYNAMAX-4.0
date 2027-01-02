@@ -245,3 +245,85 @@ a.quadro{cursor:pointer}a.quadro:hover{border-color:#fff}
 .precos{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));text-align:left}
 .precos li{padding:8px 12px 8px 8px;border:1px solid var(--g-linha);border-radius:8px;background:var(--g-papel);color:var(--g-tinta)}
 .precos li>span:last-child{text-align:right;font-size:15px}.precos li>span:last-child b{display:block}.precos small{color:var(--g-suave)}
+
+/* Forja */
+.forjado{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;margin:0 0 16px;border-radius:10px;border:1px solid var(--g-linha);background:var(--g-papel);font-size:20px;animation:surge .5s 1.5s both}
+.forjado img{width:60px;height:60px;margin:0;border:0}.forjado.bom{border-color:var(--g-bom)}.forjado.ruim{border-color:var(--g-ruim)}
+.forjado.ruim img{filter:grayscale(.8)}
+.materiais{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0}
+.materiais li{display:flex;align-items:center;gap:5px;margin:0;padding:4px 10px 4px 6px;border:1px solid var(--g-linha);border-radius:6px;background:var(--g-papel);color:var(--g-tinta);font-variant-numeric:lining-nums tabular-nums}
+.materiais img,.custo img{width:26px;height:26px;margin:0;border:0}.materiais .zero{opacity:.5}
+.melhorar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start;text-align:left}
+.pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.quadro em{position:absolute;left:4px;top:1px;font-style:normal;font-weight:700;font-size:13px;line-height:1.3;color:#ffd27a;text-shadow:0 0 3px #000,0 1px 2px #000}
+.quadro i{position:absolute;inset:auto 0 0;font-style:normal;font-size:12px;line-height:1.4;text-align:center;background:rgba(8,11,12,.8);color:#efe9dc;border-radius:0 0 5px 5px}
+.passo{font-size:20px}
+.custo{list-style:none;margin:10px 0;padding:0;display:grid;gap:4px}
+.custo li{display:flex;align-items:center;gap:8px;margin:0}.custo b{margin-left:auto;font-variant-numeric:lining-nums tabular-nums}.custo .ico{width:26px}
+.custo .falta b{color:var(--g-ruim)}
+.marca-cristal{display:block;margin:0 0 12px}
+.precos form{display:flex;gap:6px;margin:0}.precos input[type=number]{width:66px}
+.precos:has(form){grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+@media (max-width:700px){.melhorar,.precos:has(form){grid-template-columns:minmax(0,1fr)}}
+
+/* Cenas: personagem em movimento */
+.cena-viva{margin:0 0 16px;border-radius:10px;overflow:hidden;border:1px solid var(--g-linha);background:#16303a}
+.cena-viva svg{display:block;width:100%;height:auto;aspect-ratio:800/260;min-height:190px}
+.anda .coxa.frente{animation:coxa .8s linear infinite}.anda .coxa.tras{animation:coxa .8s -.4s linear infinite}
+.anda .canela.frente{animation:canela .8s linear infinite}.anda .canela.tras{animation:canela .8s -.4s linear infinite}
+.anda .braco.frente{animation:braco .8s -.4s linear infinite}.anda .braco.tras{animation:braco .8s linear infinite}
+.anda .mao{transform:rotate(-22deg)}
+.anda .corpo{animation:passo .4s ease-in-out infinite}
+.anda .capa{animation:capa .8s ease-in-out infinite alternate}
+.parado .corpo,.pesca .corpo{animation:respira 2.6s ease-in-out infinite}
+.parado .capa,.pesca .capa,.minera .capa,.forja .capa{animation:capa 2.6s ease-in-out infinite alternate}
+.parado .braco.tras{transform:rotate(-14deg)}.parado .mao{transform:rotate(-16deg)}
+.minera .coxa.frente,.forja .coxa.frente{transform:rotate(-20deg)}.minera .coxa.tras,.forja .coxa.tras{transform:rotate(16deg)}.minera .canela.frente,.forja .canela.frente{transform:rotate(18deg)}
+.minera .braco.frente{animation:golpe 1.1s infinite}.minera .mao.frente{transform:rotate(-24deg)}.minera .braco.tras{transform:rotate(-48deg)}.minera .mao.tras{transform:rotate(-34deg)}
+.minera .corpo{animation:inclina 1.1s infinite}
+.forja .braco.frente{animation:martelo .6s infinite}.forja .mao.frente{transform:rotate(-30deg)}.forja .braco.tras{transform:rotate(-46deg)}.forja .mao.tras{transform:rotate(-30deg)}
+.pesca .braco.frente{animation:vara 3s ease-in-out infinite}.pesca .mao.frente{transform:rotate(-46deg)}.pesca .braco.tras{transform:rotate(-50deg)}.pesca .mao.tras{transform:rotate(-40deg)}
+.longe{animation:rola 26s linear infinite}.perto{animation:rola 9s linear infinite}.frente-chao{animation:rola 5s linear infinite}
+.faiscas circle{opacity:0}
+.cena-viva:has(.minera) .faiscas circle{animation:faisca 1.1s infinite}
+.cena-viva:has(.forja) .faiscas circle{animation:faisca .6s infinite}
+.chama,.brasa{animation:chama .7s ease-in-out infinite alternate}
+.boia{animation:boia 2s ease-in-out infinite}.ondas{animation:onda 3s ease-in-out infinite alternate}
+.peixe{animation:nada 7s linear infinite}
+.surge{animation:surge .5s .9s both}
+.fumaca{animation:fumaca 3s linear infinite}.barco{animation:boia 3.5s ease-in-out infinite}
+.passeio{animation:passeio 26s linear infinite;pointer-events:none}.vira{animation:vira 26s steps(1) infinite}
+@keyframes coxa{0%{transform:rotate(-30deg)}50%{transform:rotate(28deg)}100%{transform:rotate(-30deg)}}
+@keyframes canela{0%{transform:rotate(6deg)}25%{transform:rotate(4deg)}50%{transform:rotate(14deg)}75%{transform:rotate(58deg)}100%{transform:rotate(6deg)}}
+@keyframes braco{0%{transform:rotate(-28deg)}50%{transform:rotate(30deg)}100%{transform:rotate(-28deg)}}
+@keyframes passo{50%{transform:translateY(-3px)}}
+@keyframes respira{50%{transform:translateY(-1.5px)}}
+@keyframes capa{from{transform:skewX(0)}to{transform:skewX(9deg)}}
+@keyframes golpe{0%,15%{transform:rotate(-165deg)}45%{transform:rotate(-44deg)}60%{transform:rotate(-50deg)}100%{transform:rotate(-165deg)}}
+@keyframes inclina{0%,15%{transform:rotate(-5deg)}45%,60%{transform:rotate(7deg)}100%{transform:rotate(-5deg)}}
+@keyframes martelo{0%,10%{transform:rotate(-120deg)}45%{transform:rotate(-34deg)}58%{transform:rotate(-40deg)}100%{transform:rotate(-120deg)}}
+@keyframes vara{0%,100%{transform:rotate(-74deg)}50%{transform:rotate(-76deg)}}
+@keyframes rola{to{transform:translateX(-800px)}}
+@keyframes faisca{0%,42%{opacity:0;transform:none}46%{opacity:1}80%,100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes chama{from{opacity:.75}to{opacity:1}}
+@keyframes boia{50%{transform:translateY(4px)}}
+@keyframes onda{to{transform:translateX(18px)}}
+@keyframes nada{0%{transform:translate(200px,8px)}100%{transform:translate(-210px,14px)}}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fumaca{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+@keyframes passeio{0%{transform:translate(10px,408px)}48%,50%{transform:translate(730px,404px)}98%,100%{transform:translate(10px,408px)}}
+@keyframes vira{0%{transform:scaleX(1)}49%{transform:scaleX(-1)}99%{transform:scaleX(1)}}
+/* Luta */
+.retrato{overflow:hidden;border-radius:10px}
+.numero{position:absolute;z-index:2;left:0;right:0;top:34%;text-align:center;font-size:44px;font-weight:800;color:#fff;text-shadow:0 0 4px #7a1409,0 2px 0 #7a1409,0 0 14px #000;pointer-events:none;opacity:0}
+.numero.cura{text-shadow:0 0 4px #1c5b2b,0 2px 0 #1c5b2b,0 0 14px #000}.numero.nada{font-size:28px;text-shadow:0 0 5px #000,0 2px 0 #000}
+.corte{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.corte path{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160}
+.caido img{filter:grayscale(1) brightness(.55)}
+@media (prefers-reduced-motion:reduce){.cena-viva *,.cena *,.surge,.forjado,.cidade *{animation:none!important}.faiscas{display:none}}
+
+/* Logo */
+.marca .logo{display:block;height:38px;width:auto;margin:0;border:0}
+.capa h1 span{display:block;font-size:22px;margin:0 0 8px}
+.capa h1 .logo{display:block;width:min(420px,100%);height:auto;margin:0;border:0}
+@media (max-width:600px){.marca .logo{height:32px}}

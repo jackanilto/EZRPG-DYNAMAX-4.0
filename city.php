@@ -1,6 +1,7 @@
 <?php
 /** A cidade: reúne os lugares do jogo. */
 require_once 'lib.php';
+require_once 'lib/scene.php';
 define('PAGENAME', e($setting->city_name ?? 'Vila da Brasa'));
 $player = check_user($secret_key, $db);
 $id = (int)$player->id;
@@ -11,6 +12,7 @@ $left = function ($k) use ($d) { return max(0, TRIES_DAY - $d[$k]); };
 $places = [
     'Trabalho' => [
         ['mine', 'mine.php', 'Mina', $s ? ($s['end'] > time() ? 'Você está no turno' : 'Seu pagamento está pronto') : 'Trabalhe de 1 a ' . SHIFT . ' horas por ouro'],
+        ['forge', 'forge.php', 'Forja', 'Crie e melhore o seu equipamento'],
         ['hunt', 'hunt.php', 'Caça', $left('caca') . ' saídas restantes hoje'],
         ['fish', 'hunt.php?tipo=pesca', 'Pesca', $left('pesca') . ' saídas restantes hoje'],
         ['fair', 'fair.php', 'Feira de caça e pesca', $goods ? "Você tem $goods para vender" : 'Venda o que caçar e pescar'],
@@ -27,7 +29,8 @@ $places = [
 ];
 page_top();
 echo '<div class="cidade">';
-readfile(__DIR__ . '/images/city/cidade.svg');
+// O personagem passeia pela rua, com o equipamento que estiver usando.
+echo str_replace('</svg>', '<g class="passeio"><g class="vira"><g transform="scale(.36)">' . hero(equipped($db, $id), 'anda') . '</g></g></g></svg>', file_get_contents(__DIR__ . '/images/city/cidade.svg'));
 echo '</div>';
 foreach ($places as $t => $list) {
     echo '<h2>' . $t . '</h2><ul class="lugares">';

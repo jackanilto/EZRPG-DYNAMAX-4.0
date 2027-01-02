@@ -82,6 +82,14 @@ function icon($name, $label = '')
     return '<svg class="ico" viewBox="0 0 24 24"' . ($label !== '' ? ' role="img" aria-label="' . e($label) . '"' : ' aria-hidden="true"') . '>' . ($set[$name] ?? $set['link']) . '</svg>';
 }
 
+/** Nome do jogo com o logo. Se o nome for trocado no painel, aparece o texto no lugar. */
+function brand($before = '')
+{
+    global $config_name;
+    if ($config_name !== 'Reino de Arthan') return $before . e($config_name);
+    return ($before !== '' ? '<span>' . $before . '</span>' : '') . '<img class="logo" src="images/logo.svg" alt="Reino de Arthan">';
+}
+
 /** Medidor de 10 pontos, usado para a inteligência. */
 function dots($n)
 {

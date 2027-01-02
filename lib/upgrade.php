@@ -3,7 +3,7 @@
  * Ajustes do banco entre versões. core.php chama sozinho quando os arquivos são
  * atualizados, então não é preciso rodar o instalador. Pode repetir sem estragar nada.
  */
-const DB_VERSION = 54;
+const DB_VERSION = 55;
 
 function upgrade_db(GameDB $db): void
 {
@@ -75,6 +75,17 @@ function upgrade_db(GameDB $db): void
             // Por último: esta tabela é o sinal de que tudo acima já foi feito.
             $db->raw('create table `mines` (`id` int not null auto_increment, `name` varchar(60) not null, `level` int not null, `pay` int not null, primary key (`id`)) engine=InnoDB default charset=utf8mb4');
             foreach ([['Mina de carvão', 1, 160], ['Mina de ferro', 5, 400], ['Mina de prata', 10, 900], ['Mina de ouro', 16, 1600], ['Mina de cristal', 22, 3000]] as $m) $db->autoexecute('mines', array_combine(['name', 'level', 'pay'], $m));
+        }
+        // 5.5: forja e materiais
+        $db->raw('create table if not exists `player_materials` (`player_id` int not null, `material` varchar(12) not null, `qty` int not null, primary key (`player_id`,`material`)) engine=InnoDB default charset=utf8mb4');
+        if (!$has('items', 'plus')) $db->raw('alter table `items` add `plus` tinyint not null default 0');
+        if (!$has('market', 'plus')) $db->raw('alter table `market` add `plus` tinyint not null default 0');
+        if (!$has('player_mining', 'ore')) $db->raw("alter table `player_mining` add `ore` varchar(12) not null default ''");
+        if (!$has('mines', 'ore')) {
+            $db->raw("alter table `mines` add `ore` varchar(12) not null default 'carvao'");
+            foreach (['ferro', 'prata', 'ouro', 'cristal'] as $o) $db->execute('update `mines` set `ore`=? where `name`=?', [$o, 'Mina de ' . $o]);
+            $h = (int)$db->getone("select `header_id` from `links` where `file`='mine.php' limit 1");
+            if ($h && !$db->getone("select 1 from `links` where `file`='forge.php'")) $db->autoexecute('links', ['name' => 'Forja', 'file' => 'forge.php', 'addin' => '', 'header_id' => $h, 'position' => 8]);
         }
         $db->execute("insert ignore into `settings` (`name`,`value`) values ('city_name','Vila da Brasa')");
         $db->execute("insert ignore into `settings` (`name`,`value`) values ('avatar_side','esquerda')");

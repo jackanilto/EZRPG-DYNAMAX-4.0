@@ -16,7 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$buy) {
             if ((int)$m['seller_id'] !== $id) return 'Esse anúncio não é seu.';
             $db->execute("update `market` set `sold`='t' where `market_id`=?", [$mid]);
-            $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$m['item_id']]);
+            $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$m['item_id'], 'plus' => (int)$m['plus']]);
             return ['Anúncio retirado. O item voltou para o seu inventário.'];
         }
         if ((int)$m['seller_id'] === $id) return 'Você não pode comprar de si mesmo.';
@@ -25,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($db->affected_rows() < 1) return 'Você não tem ouro suficiente.';
         $db->execute('update `players` set `bank`=`bank`+? where `id`=?', [$v, (int)$m['seller_id']]);
         $db->execute("update `market` set `sold`='t',`buyer_id`=? where `market_id`=?", [$id, $mid]);
-        $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$m['item_id']]);
+        $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$m['item_id'], 'plus' => (int)$m['plus']]);
         addlog($m['seller_id'], '<a href="profile.php?id=' . e(rawurlencode($player->username)) . '">' . e($player->username) . '</a> comprou seu item <b>' . e($m['item_name']) . "</b> por $v de ouro. O valor está no seu banco.");
         return ['Compra feita! O item está no seu <a href="inventory.php">inventário</a>.'];
     });

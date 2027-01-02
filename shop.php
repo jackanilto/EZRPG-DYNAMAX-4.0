@@ -7,6 +7,9 @@ $player = check_user($secret_key, $db);
 $id = (int)$player->id;
 $act = str_in($_GET, 'act');
 
+/** A loja paga metade do preço, e mais 10% por nível de melhoria. */
+function resale(array $x): int { return (int)floor($x['price'] / 2 * (1 + $x['plus'] / 10)); }
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $item = posint(str_in($_POST, 'id'));
     if ($act === 'buy') {
@@ -24,22 +27,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     if ($act === 'sell') {
         $r = $db->transaction(function ($db) use ($item, $id) {
-            $b = $db->row('select b.`name`,b.`price` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`id`=? and i.`player_id`=? for update', [$item, $id]);
+            $b = $db->row('select i.`plus`,b.`name`,b.`price` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`id`=? and i.`player_id`=? for update', [$item, $id]);
             if (!$b) return null;
             $db->execute('delete from `items` where `id`=? and `player_id`=?', [$item, $id]);
-            $db->execute('update `players` set `gold`=`gold`+? where `id`=?', [intdiv((int)$b['price'], 2), $id]);
+            $db->execute('update `players` set `gold`=`gold`+? where `id`=?', [resale($b), $id]);
             return $b;
         });
-        $r ? flash(sprintf($lang['msg_sell_success'], e($r['name']), intdiv((int)$r['price'], 2))) : flash($lang['error_no_item'], false);
+        $r ? flash(sprintf($lang['msg_sell_success'], e(item_name($r)), resale($r))) : flash($lang['error_no_item'], false);
     }
     go('inventory.php');
 }
 
 if ($act === 'sell') {
-    $x = $db->row('select i.`id`,b.`name`,b.`price` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`id`=? and i.`player_id`=?', [posint(str_in($_GET, 'id')), $id]);
+    $x = $db->row('select i.`id`,i.`plus`,b.`name`,b.`price` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`id`=? and i.`player_id`=?', [posint(str_in($_GET, 'id')), $id]);
     page_top();
     if (!$x) echo $lang['error_no_item'];
-    else echo '<p>' . sprintf($lang['msg_verify_sell'], e($x['name']), intdiv((int)$x['price'], 2)) . '</p><form method="post" action="shop.php?act=sell"><input type="hidden" name="id" value="' . (int)$x['id'] . '"><button class="btn">' . $lang['msg_sure'] . '</button> <a class="btn claro" href="inventory.php">' . $lang['keyword_back'] . '</a></form>';
+    else echo '<p>' . sprintf($lang['msg_verify_sell'], e(item_name($x)), resale($x)) . '</p><form method="post" action="shop.php?act=sell"><input type="hidden" name="id" value="' . (int)$x['id'] . '"><button class="btn">' . $lang['msg_sure'] . '</button> <a class="btn claro" href="inventory.php">' . $lang['keyword_back'] . '</a></form>';
     page_bottom();
     exit;
 }

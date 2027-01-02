@@ -1,6 +1,7 @@
 <?php
 /** Mina: trabalho por horas em troca de ouro. */
 require_once 'lib.php';
+require_once 'lib/scene.php';
 define('PAGENAME', 'Mina');
 $player = check_user($secret_key, $db);
 $id = (int)$player->id;
@@ -23,7 +24,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($db->getone('select 1 from `monster_battles` where `player_id`=?', [$id])) return [false, 'Termine antes a sua luta contra o monstro.'];
             $d['mine_hours'] += $h;
             save_today($db, $d);
-            $db->autoexecute('player_mining', ['player_id' => $id, 'mine_id' => (int)$m['id'], 'pay' => (int)$m['pay'], 'hours' => $h, 'started' => time()]);
+            $db->autoexecute('player_mining', ['player_id' => $id, 'mine_id' => (int)$m['id'], 'pay' => (int)$m['pay'], 'ore' => $m['ore'], 'hours' => $h, 'started' => time()]);
             return [true, "Turno de $h hora(s) começado. Pode fechar o jogo: o tempo continua contando."];
         }
         if ($do !== 'sair' && $do !== 'receber') return [false, 'Ação desconhecida.'];
@@ -37,8 +38,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $v = mine_pay((int)$s['pay'], $done);
         $db->execute('update `players` set `gold`=`gold`+? where `id`=?', [$v, $id]);
+        $ores = mine_ores((string)$s['ore'], $done);
+        foreach ($ores as $k => $n) give_material($db, $id, $k, $n);
         $v = number_format($v, 0, ',', '.');
-        return [true, $done ? "Você trabalhou <b>$done</b> hora(s) e recebeu <b>$v</b> de ouro." : 'Você saiu antes de completar uma hora e não recebeu nada.'];
+        return [true, $done ? "Você trabalhou <b>$done</b> hora(s) e recebeu <b>$v</b> de ouro" . ($ores ? ', mais ' . materials_text($ores) : '') . '.' : 'Você saiu antes de completar uma hora e não recebeu nada.'];
     });
     flash($msg, $ok);
     go('mine.php');
@@ -49,6 +52,7 @@ $d = today($db, $id);
 $free = max(0, SHIFT - $d['mine_hours']);
 $gold = function ($v) { return number_format($v, 0, ',', '.'); };
 page_top();
+echo scene(equipped($db, $id), $s && $s['end'] > time() ? 'minera' : 'parado', 'mina');
 if ($s):
     $left = $s['end'] - time();
     $done = min((int)$s['hours'], intdiv(time() - $s['started'], 3600));
@@ -73,7 +77,7 @@ if ($s):
 <?php elseif (!$open): ?><section class="painel"><p>Nenhuma mina aceita o seu nível ainda.</p></section>
 <?php else: ?><form method="post" action="mine.php" class="painel mina"><input type="hidden" name="acao" value="comecar">
 <fieldset><legend>Mina</legend><?php foreach ($mines as $m): $ok = $m['level'] <= $player->level; ?>
-<label<?= $ok ? '' : ' class="fechada"' ?>><input type="radio" name="mina" value="<?= (int)$m['id'] ?>" data-dia="<?= (int)$m['pay'] ?>"<?= $ok ? ((int)$m['id'] === $best ? ' checked' : '') : ' disabled' ?>><span><b><?= e($m['name']) ?></b><?= $ok ? $gold($m['pay']) . ' pelo turno completo' : 'Nível ' . (int)$m['level'] . ' ou mais' ?></span></label>
+<label<?= $ok ? '' : ' class="fechada"' ?>><input type="radio" name="mina" value="<?= (int)$m['id'] ?>" data-dia="<?= (int)$m['pay'] ?>"<?= $ok ? ((int)$m['id'] === $best ? ' checked' : '') : ' disabled' ?>><span><b><?= e($m['name']) ?></b><?= $ok ? $gold($m['pay']) . ' pelo turno completo<br>' . materials_text(mine_ores($m['ore'], SHIFT)) : 'Nível ' . (int)$m['level'] . ' ou mais' ?></span></label>
 <?php endforeach; ?></fieldset>
 <fieldset><legend>Horas de trabalho</legend><div class="horas"><?php $pay = (int)$open[array_key_last($open)]['pay'];
 for ($i = 1; $i <= SHIFT; $i++): ?><label><input type="radio" name="horas" value="<?= $i ?>"<?= $i === $free ? ' checked' : '' ?><?= $i > $free ? ' disabled' : '' ?>><span><b><?= $i ?> h</b><i data-parte="<?= mine_pay(1000000, $i) / 1000000 ?>"><?= $gold(mine_pay($pay, $i)) ?></i></span></label><?php endfor; ?></div>

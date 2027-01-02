@@ -1,6 +1,6 @@
 </main>
 </div>
-<footer class="rodape">RPG Dynamax <?= e($version ?? '') ?>, baseado no ezRPG. Licença <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a></footer>
+<footer class="rodape"><?= e($config_name) ?> <?= e($version ?? '') ?>, baseado no ezRPG. Licença <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a></footer>
 <script>
 document.getElementById('abrir-menu').onclick = function () {
   var on = document.body.classList.toggle('menu-aberto');

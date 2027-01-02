@@ -9,7 +9,7 @@ $who = [
     ['CheapDevotion', 'Coautor do painel de administração original', ''],
     ['Zen', 'Autor do cadastro de monstros original', ''],
     ['Matthew James Taylor', 'Base das colunas dos temas clássicos', 'http://matthewjamestaylor.com'],
-    ['Janilto Oliveira (Janiltojack)', 'Autor do RPG Dynamax: tradução, personalização e direção do projeto', 'https://github.com/jackanilto'],
+    ['Janilto Oliveira (Janiltojack)', 'Autor do Reino de Arthan (antes RPG Dynamax): tradução, personalização e direção do projeto', 'https://github.com/jackanilto'],
     ['Claude, da Anthropic', 'Programação das versões 4.0 a 5.0, a pedido de Janilto', ''],
     ['Huerta Tipográfica', 'Fontes Alegreya e Alegreya Sans', 'https://github.com/huertatipografica/Alegreya'],
     ['Lucide', 'Ícones', 'https://lucide.dev'],

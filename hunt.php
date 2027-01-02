@@ -1,6 +1,7 @@
 <?php
 /** Caça e pesca. */
 require_once 'lib.php';
+require_once 'lib/scene.php';
 $kind = str_in($_GET, 'tipo') === 'pesca' ? 'pesca' : 'caca';
 define('PAGENAME', $kind === 'pesca' ? 'Pesca' : 'Caça');
 $player = check_user($secret_key, $db);
@@ -53,10 +54,12 @@ $p = buffed($db, (array)$player);
 $all = [];
 foreach ($db->execute("select *, `id` as `bid` from `blueprint_items` where `type`='goods' order by `effectiveness`,`price`")->all() as $x) $all[$x['effect']][] = $x;
 page_top();
+$place = $r['area'] ?? ($kind === 'pesca' ? 'lago' : 'campo');
+echo scene(equipped($db, $id), $kind === 'pesca' ? 'pesca' : ($r ? 'anda' : 'parado'), $place, $r && $kind === 'caca' ? 2000 : 0);
 ?>
 <div class="abas"><a class="btn<?= $kind === 'caca' ? '' : ' claro' ?>" href="hunt.php"><?= icon('hunt') ?>Caça</a><a class="btn<?= $kind === 'pesca' ? '' : ' claro' ?>" href="hunt.php?tipo=pesca"><?= icon('fish') ?>Pesca</a><a class="btn claro" href="fair.php"><?= icon('fair') ?>Vender na feira</a></div>
 <section class="painel"><p class="suave">Saídas restantes hoje: <b><?= $left ?></b> de <?= TRIES_DAY ?></p>
-<div class="achado" role="status"><?= isset($r['img']) ? '<img src="' . $r['img'] . '" alt="">' : icon($kind === 'pesca' ? 'fish' : 'hunt') ?><span><?= $work ?: ($r['msg'] ?? ($left ? ($kind === 'pesca' ? 'Onde você vai jogar a linha?' : 'Onde você vai caçar?') : 'Você já saiu tudo o que podia hoje. Volte amanhã.')) ?></span></div>
+<div class="achado<?= $r ? ' surge' : '' ?>" role="status"><?= isset($r['img']) ? '<img src="' . $r['img'] . '" alt="">' : icon($kind === 'pesca' ? 'fish' : 'hunt') ?><span><?= $work ?: ($r['msg'] ?? ($left ? ($kind === 'pesca' ? 'Onde você vai jogar a linha?' : 'Onde você vai caçar?') : 'Você já saiu tudo o que podia hoje. Volte amanhã.')) ?></span></div>
 <ul class="modos"><?php foreach (WAYS as $k => $w) echo '<li><b>' . $w['nome'] . ':</b> ' . catch_chance($p, $kind, $k) . '% de chance. ' . ($k === 'calma' ? 'Quase sempre traz algo comum.' : 'Traz mais raros, mas se falhar você perde ' . RISK_WOUND . '% da vida.') . '</li>'; ?></ul>
 <p class="suave"><?= $kind === 'pesca' ? 'Vitalidade' : 'Agilidade' ?> aumenta a chance em até 15%.</p></section>
 <div class="regioes">

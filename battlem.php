@@ -45,6 +45,11 @@ function finish($db, $p, array $s, string $how)
         $up = gain_exp($db, $id, $exp);
         $db->execute('update `monsters` set `deaths`=`deaths`+1 where `id`=?', [$mid]);
         $msg = "Você ganhou <b>$exp</b> de experiência e <b>$gold</b> de ouro.";
+        if ($diff >= -3) { // monstro fraco demais não deixa essência
+            $n = 1 + intdiv($s['foe']['level'], 10);
+            give_material($db, $id, 'essencia', $n);
+            $msg .= ' Ele deixou ' . materials_text(['essencia' => $n]) . '.';
+        }
     } elseif ($how === 'derrota') {
         $exp = min((int)$p['exp'], (int)$p['level'] * 6);
         $gold = min((int)$p['gold'], mt_rand(1, max(1, (int)($p['gold'] * 0.2))));
@@ -197,7 +202,8 @@ if (isset($_SESSION['battle_end'])) {
     if ($player->hp > 0 && $player->energy > 0) echo '<a class="btn" href="battlem.php?m=' . (int)$s['monster'] . '">Lutar de novo</a> ';
     if ($player->hp <= 0) echo '<a class="btn" href="hospital.php">Ir ao hospital</a> ';
     echo '<a class="btn claro" href="monster.php">Ver monstros</a></p></div>';
-    echo '<div class="arena">' . fighter_card($s['me'], avatar_url($player->avatar)) . '<div class="versus">X</div>' . fighter_card($s['foe'], monster_img($s['img'])) . '</div>';
+    $lost = ['vitoria' => 'b', 'derrota' => 'a'][$r['how']] ?? '';
+    echo '<div class="arena" data-eventos="' . e(json_encode($s['log'] ? (end($s['log'])['ev'] ?? []) : [])) . '" data-caiu="' . $lost . '">' . fighter_card($s['me'], avatar_url($player->avatar)) . '<div class="versus">X</div>' . fighter_card($s['foe'], monster_img($s['img'])) . '</div>';
     show_log($s);
     page_bottom();
     exit;
@@ -238,7 +244,7 @@ $tips = [
 $last = $s['log'] ? (end($s['log'])['ev'] ?? []) : [];
 $icons = ['atacar' => 'sword', 'pesado' => 'axe', 'rapido' => 'wind', 'defender' => 'shield', 'curar' => 'heart'];
 page_top();
-echo '<div class="arena">' . fighter_card($s['me'], avatar_url($player->avatar), '', $last, 'a') . '<div class="versus">Turno<b>' . (int)$s['round'] . '</b></div>'
+echo '<div class="arena" data-eventos="' . e(json_encode($last)) . '">' . fighter_card($s['me'], avatar_url($player->avatar), '', $last, 'a') . '<div class="versus">Turno<b>' . (int)$s['round'] . '</b></div>'
     . fighter_card($s['foe'], monster_img($s['img']), '', $last, 'b') . '</div>';
 echo '<p class="sinal" role="status">' . e($s['tell']) . '</p>';
 echo '<form method="post" action="battlem.php" class="golpes">';

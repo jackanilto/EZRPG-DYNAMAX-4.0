@@ -36,6 +36,10 @@ page_top();
 <h2>Cidade, mina, caça e pesca</h2>
 <p>A <a href="city.php">cidade</a> reúne os lugares do jogo.</p>
 <ul><li><b>Mina:</b> um turno vai de 1 a <?= SHIFT ?> horas, em tempo real, até <?= SHIFT ?> horas por dia. O turno completo paga o dia inteiro; nos menores, cada hora vale menos. Durante o turno não dá para lutar, explorar, caçar nem pescar.</li><li><b>Caça e pesca:</b> <?= TRIES_DAY ?> saídas de cada por dia. Ir com calma é mais seguro; arriscar traz animais mais raros, mas pode ferir você.</li><li><b>Feira:</b> compra o que você trouxe. Os preços mudam todo dia.</li></ul>
+<h2>Forja e materiais</h2>
+<p>Na <a href="forge.php">forja</a> você cria peças e melhora as que já tem, até +<?= PLUS_MAX ?>.</p>
+<ul><?php foreach (MATERIALS as $m) echo '<li><b>' . $m['nome'] . ':</b> ' . $m['de'] . '.</li>'; ?></ul>
+<p>Até +<?= PLUS_SAFE ?> nunca falha. Depois a chance cai aos poucos, de <?= PLUS_CHANCE[4] ?>% em +4 até <?= PLUS_CHANCE[10] ?>% em +10. De +5 em diante, uma falha tira um nível, a menos que você use um cristal. A peça nunca quebra.</p>
 <h2>Atributos</h2>
 <p><b>Força</b> aumenta o dano. <b>Vitalidade</b> dá 20 de vida máxima e reduz o dano recebido. <b>Agilidade</b> faz agir primeiro, errar menos e às vezes bater duas vezes. Cada nível dá 3 pontos para distribuir.</p>
 <h2>Energia e vida</h2>

@@ -44,6 +44,7 @@ require __DIR__ . '/languages/en.php';
 require_once __DIR__ . '/potions.php';
 require_once __DIR__ . '/equipment.php';
 require_once __DIR__ . '/work.php';
+require_once __DIR__ . '/forge.php';
 $__lang = __DIR__ . '/languages/' . basename($config_language) . '.php';
 if ($config_language !== 'en' && is_file($__lang)) require $__lang;
 
@@ -60,7 +61,7 @@ function getSettings($db)
     return $s;
 }
 $setting = getSettings($db);
-if ((int)($setting->db_version ?? 0) < 54) {
+if ((int)($setting->db_version ?? 0) < 55) {
     require_once __DIR__ . '/upgrade.php';
     upgrade_db($db);
     $setting->db_version = DB_VERSION;
