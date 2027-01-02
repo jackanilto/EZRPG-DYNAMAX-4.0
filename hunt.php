@@ -30,6 +30,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $b = $db->row("select *, `id` as `bid` from `blueprint_items` where `type`='goods' and `effect`=? order by `effectiveness`<=? desc, abs(`effectiveness`-?), rand() limit 1", [$area, $rare, $rare]);
             if ($b) {
                 $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$b['id']]);
+                track($db, $id, $kind === 'pesca' ? 'pescar' : 'cacar');
                 return ['img' => item_img($b), 'msg' => 'Você conseguiu: <b>' . e($b['name']) . '</b>, ' . RARITY[max(1, min(3, (int)$b['effectiveness']))] . '. Hoje a feira paga <b>' . fair_price($b) . '</b>.', 'area' => $area];
             }
         }

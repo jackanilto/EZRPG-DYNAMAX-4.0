@@ -35,7 +35,7 @@ function potion_text(array $item): string
 function expire_buffs($db): void
 {
     global $setting;
-    if ((int)($setting->db_version ?? 0) < 55) { // cache antigo do PHP logo após atualizar
+    if ((int)($setting->db_version ?? 0) < 58) { // cache antigo do PHP logo após atualizar
         require_once __DIR__ . '/upgrade.php';
         upgrade_db($db);
         $setting->db_version = DB_VERSION;
@@ -103,6 +103,7 @@ function use_potion($db, int $player, int $item): array
             $msg = '<b>' . e($i['name']) . "</b>: +$v de " . mb_strtolower(POTIONS[$e]['nome']) . ' por ' . (int)$i['duration'] . ' min.';
         }
         $db->execute('delete from `items` where `id`=?', [(int)$i['id']]);
+        track($db, $player, 'pocao');
         return [true, $msg];
     });
 }

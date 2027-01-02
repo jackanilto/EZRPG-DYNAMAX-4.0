@@ -3,7 +3,7 @@
  * Ajustes do banco entre versões. core.php chama sozinho quando os arquivos são
  * atualizados, então não é preciso rodar o instalador. Pode repetir sem estragar nada.
  */
-const DB_VERSION = 55;
+const DB_VERSION = 58;
 
 function upgrade_db(GameDB $db): void
 {
@@ -14,11 +14,18 @@ function upgrade_db(GameDB $db): void
         if (!$db->getone("select 1 from information_schema.columns where `table_schema`=database() and `table_name`='monsters' and `column_name`='regen_min'")) {
             $db->raw('alter table `monsters` add `regen_min` int not null default 0');
         }
-        $known = ['Unded_Man.jpg' => 180, 'LobMan.jpg' => 60, 'Tree_Monster.jpg' => 90, 'Horn_boi.jpg' => 150, 'Hair_Snow.jpg' => 120,
-            'aguia_fire.jpg' => 75, 'Skull_veira.jpg' => 240, 'Uni_Horse.jpg' => 90, 'EyeLight_Horn.jpg' => 135, 'Crystal_lord.jpg' => 105];
-        $style = ['equilibrado' => 120, 'agressivo' => 140, 'cauteloso' => 90, 'astuto' => 105, 'furioso' => 160];
+        // Sempre mais devagar que o jogador, que leva cerca de 1 h 40 min para se curar pelo cron.
+        $known = ['Unded_Man.jpg' => 540, 'LobMan.jpg' => 180, 'Tree_Monster.jpg' => 270, 'Horn_boi.jpg' => 450, 'Hair_Snow.jpg' => 360,
+            'aguia_fire.jpg' => 225, 'Skull_veira.jpg' => 720, 'Uni_Horse.jpg' => 270, 'EyeLight_Horn.jpg' => 405, 'Crystal_lord.jpg' => 315, 'Rei_das_Cinzas.svg' => 540];
+        $style = ['equilibrado' => 360, 'agressivo' => 420, 'cauteloso' => 270, 'astuto' => 315, 'furioso' => 480];
+        // 5.7.1: até a 5.7 o ritmo era três vezes mais rápido. Troca só quem ainda usa o valor antigo.
+        $was = (int)$db->getone("select `value` from `settings` where `name`='db_version'");
+        if ($was > 0 && $was < 58) foreach ($db->execute('select `id`,`image_path`,`personality`,`regen_min` from `monsters`')->all() as $m) {
+            $v = $known[basename($m['image_path'])] ?? $style[$m['personality']] ?? 360;
+            if ((int)$m['regen_min'] * 3 === $v) $db->execute('update `monsters` set `regen_min`=? where `id`=?', [$v, (int)$m['id']]);
+        }
         foreach ($db->execute('select `id`,`image_path`,`personality` from `monsters` where `regen_min`<1')->all() as $m) {
-            $db->execute('update `monsters` set `regen_min`=? where `id`=?', [$known[basename($m['image_path'])] ?? $style[$m['personality']] ?? 120, (int)$m['id']]);
+            $db->execute('update `monsters` set `regen_min`=? where `id`=?', [$known[basename($m['image_path'])] ?? $style[$m['personality']] ?? 360, (int)$m['id']]);
         }
         // 5.2: poções e bufs
         $db->raw('create table if not exists `player_buffs` (`player_id` int not null, `effect` varchar(20) not null, `amount` int not null, `item_id` int not null, `started` int not null, `until` int not null, primary key (`player_id`,`effect`), key `until` (`until`)) engine=InnoDB default charset=utf8mb4');
@@ -87,6 +94,18 @@ function upgrade_db(GameDB $db): void
             $h = (int)$db->getone("select `header_id` from `links` where `file`='mine.php' limit 1");
             if ($h && !$db->getone("select 1 from `links` where `file`='forge.php'")) $db->autoexecute('links', ['name' => 'Forja', 'file' => 'forge.php', 'addin' => '', 'header_id' => $h, 'position' => 8]);
         }
+        // 5.6: missões, história e recuperação de senha
+        $db->raw('create table if not exists `player_quests` (`player_id` int not null, `slot` tinyint not null, `day` varchar(10) not null, `event` varchar(12) not null, `target` int not null default 0, `goal` int not null default 0, `done` int not null default 0, `gold` int not null default 0, `exp` int not null default 0, `material` varchar(12) not null default \'\', `qty` int not null default 0, `claimed` tinyint not null default 0, primary key (`player_id`,`slot`)) engine=InnoDB default charset=utf8mb4');
+        $db->raw('create table if not exists `player_story` (`player_id` int not null, `chapter` tinyint not null default 1, `progress` int not null default 0, `streak` int not null default 0, `last_full` varchar(10) not null default \'\', primary key (`player_id`)) engine=InnoDB default charset=utf8mb4');
+        $db->raw('create table if not exists `password_resets` (`id` int not null auto_increment, `player_id` int not null, `token` char(64) not null, `ip` varchar(45) not null, `created` int not null, `used` tinyint not null default 0, primary key (`id`), unique key `token` (`token`), key `player_id` (`player_id`), key `ip` (`ip`)) engine=InnoDB default charset=utf8mb4');
+        if (!$has('monsters', 'story')) {
+            $db->raw('alter table `monsters` add `story` tinyint not null default 0');
+            $db->autoexecute('monsters', ['username' => 'Rei das Cinzas', 'image_path' => 'Rei_das_Cinzas.svg', 'level' => 12, 'intelligence' => 8, 'personality' => 'astuto', 'strength' => 27, 'vitality' => 15, 'agility' => 14, 'hp' => 460, 'maxhp' => 460, 'gold' => 500, 'regen_min' => 540, 'story' => 1]);
+            $h = (int)$db->getone("select `header_id` from `links` where `file`='city.php' limit 1");
+            if ($h && !$db->getone("select 1 from `links` where `file`='quests.php'")) $db->autoexecute('links', ['name' => 'Missões', 'file' => 'quests.php', 'addin' => '', 'header_id' => $h, 'position' => 1]);
+        }
+        if (!$has('monsters', 'body')) $db->raw("alter table `monsters` add `body` varchar(20) not null default ''"); // 5.7: corpo na luta animada
+        $db->execute("insert ignore into `settings` (`name`,`value`) values ('register_ip_day','5'),('site_url',''),('mail_from','')");
         $db->execute("insert ignore into `settings` (`name`,`value`) values ('city_name','Vila da Brasa')");
         $db->execute("insert ignore into `settings` (`name`,`value`) values ('avatar_side','esquerda')");
         $db->execute("insert into `settings` (`name`,`value`) values ('db_version',?) on duplicate key update `value`=?", [(string)DB_VERSION, (string)DB_VERSION]);

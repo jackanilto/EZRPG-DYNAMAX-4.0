@@ -2,7 +2,7 @@
 $__menu = [
     'Geral' => [
         ['index.php', 'Resumo', []], ['pages.php', 'Regras do jogo', []], ['pages.php#cron', 'Tarefas automáticas', ['-']],
-        ['config.php', 'Nome e idioma', []], ['maintenance.php', 'Limpeza', []],
+        ['config.php', 'Nome, idioma e e-mail', []], ['maintenance.php', 'Limpeza', []],
     ],
     'Jogadores' => [['members.php', 'Jogadores', ['edit_member.php', 'delete_member.php']], ['members.php?f=banidos', 'Banidos', ['-']]],
     'Mundo' => [['register_monster.php', 'Monstros', []], ['items.php', 'Itens e poções', ['edit_item.php']], ['world.php', 'Cidade e minas', []]],

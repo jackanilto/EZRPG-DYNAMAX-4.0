@@ -3,6 +3,7 @@
 /** Cadastro de monstros: atributos, inteligência e estilo. */
 include './lib.php';
 require_once __DIR__ . '/../lib/monster_ai.php';
+require_once __DIR__ . '/../lib/battle_view.php';
 define('PAGENAME', 'Monstros');
 need_rank(85);
 $id = posint(str_in($_GET, 'id'));
@@ -23,7 +24,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash('O monstro esqueceu tudo o que tinha aprendido sobre os jogadores.');
         go('register_monster.php?id=' . $pid);
     }
-    $d = ['username' => mb_substr(str_in($_POST, 'username'), 0, 60), 'image_path' => in_array(str_in($_POST, 'image_path'), $images, true) ? str_in($_POST, 'image_path') : '', 'personality' => isset(MonsterAI::PERSONALITIES[str_in($_POST, 'personality')]) ? str_in($_POST, 'personality') : 'equilibrado'];
+    $d = ['username' => mb_substr(str_in($_POST, 'username'), 0, 60), 'image_path' => in_array(str_in($_POST, 'image_path'), $images, true) ? str_in($_POST, 'image_path') : '', 'personality' => isset(MonsterAI::PERSONALITIES[str_in($_POST, 'personality')]) ? str_in($_POST, 'personality') : 'equilibrado', 'body' => isset(MONSTER_BODIES[str_in($_POST, 'body')]) ? str_in($_POST, 'body') : ''];
     foreach ($num as $k => $n) $d[$k] = max($n[1], min($n[2], posint(str_in($_POST, $k))));
     $d['hp'] = $d['maxhp'];
     if (mb_strlen($d['username']) < 2) {
@@ -38,7 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $m = $id ? $db->row('select * from `monsters` where `id`=?', [$id]) : false;
-$v = $m ?: ['id' => 0, 'username' => '', 'image_path' => '', 'personality' => 'equilibrado', 'level' => 1, 'intelligence' => 1, 'strength' => 3, 'vitality' => 2, 'agility' => 1, 'maxhp' => 40, 'gold' => 30, 'regen_min' => 120];
+$v = $m ?: ['id' => 0, 'username' => '', 'image_path' => '', 'personality' => 'equilibrado', 'body' => '', 'level' => 1, 'intelligence' => 1, 'strength' => 3, 'vitality' => 2, 'agility' => 1, 'maxhp' => 40, 'gold' => 30, 'regen_min' => 360];
 include './header.php';
 if (!$id && !isset($_GET['novo'])):
 ?>
@@ -55,6 +56,7 @@ $help = ['intelligence' => 'A partir de 3 lembra do jogador, de 4 se cura, de 8 
 <div class="duas"><section class="caixa"><h2><?= $m ? e($m['username']) : 'Novo monstro' ?></h2><div class="campos">
 <?= field('username', 'Nome', $v['username'], ['attr' => 'maxlength="60" required']) ?>
 <?= field('personality', 'Estilo de luta', $v['personality'], ['type' => 'select', 'options' => array_map(function ($p) { return $p['label']; }, MonsterAI::PERSONALITIES)]) ?>
+<?= field('body', 'Corpo na luta animada', $v['body'], ['type' => 'select', 'options' => ['' => 'Automático, pela imagem'] + MONSTER_BODIES]) ?>
 <?php foreach ($num as $k => $n) echo field($k, $n[0], $v[$k], ['type' => 'number', 'min' => $n[1], 'max' => $n[2]] + (isset($help[$k]) ? ['help' => $help[$k]] : [])); ?>
 </div><div class="acoes"><button class="btn" name="acao" value="salvar">Salvar monstro</button></div></section>
 <section class="caixa"><h2>Imagem</h2><div class="campos" style="grid-template-columns:1fr"><?= field('image_path', 'Arquivo', basename($v['image_path']), ['type' => 'select', 'options' => array_combine($images, $images), 'help' => 'Para usar outra, coloque o arquivo na pasta images/monsters.', 'attr' => 'onchange="document.getElementById(\'amostra\').src=\'../images/monsters/\'+encodeURIComponent(this.value)"']) ?></div>

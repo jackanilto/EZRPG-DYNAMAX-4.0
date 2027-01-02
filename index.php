@@ -42,13 +42,14 @@ require_once("templates/themes/" . $setting->theme . "/header.php");
 <section class="capa"><div class="fotos" aria-hidden="true"><img src="images/monsters/LobMan.jpg" alt=""><img src="images/monsters/aguia_fire.jpg" alt=""><img src="images/monsters/Crystal_lord.jpg" alt=""></div>
 <div class="texto"><h1><?= brand('Bem-vindo(a) ao ') ?></h1>
 <p>Prepare-se para uma jornada de batalhas, conquistas e glória. Cuidado: aqui os monstros aprendem como você luta.</p></div></section>
-<section class="painel"><h2><?=$lang['keyword_login']?></h2>
+<section class="painel"><h2><?=$lang['keyword_login']?></h2><?php show_flash(); ?>
 <?php if ($error) echo '<div class="aviso erro" role="alert">' . $errormsg . '</div>'; ?>
 <form method="post" action="index.php" class="formulario">
 <label><?=$lang['keyword_username']?><input type="text" name="username" autocomplete="username" required value="<?=e($username)?>"></label>
 <label><?=$lang['keyword_password']?><input type="password" name="password" autocomplete="current-password" required></label>
 <button class="btn cheio" name="login" value="1"><?=$lang['keyword_login']?></button>
 </form>
+<p><a href="forgot.php">Esqueci minha senha</a></p>
 <p>Ainda não joga? <a href="register.php">Crie sua conta</a> e comece agora.</p></section>
 </div>
 <?php

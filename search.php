@@ -16,6 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash('Você já explorou tudo o que podia hoje. Volte amanhã.', false);
         go('search.php');
     }
+    track($db, $id, 'explorar');
     $n = mt_rand(1, 50);
     $img = 'angry';
     if ($n === 50) {
@@ -38,7 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $db->autoexecute('items', ['player_id' => $id, 'item_id' => (int)$b['id']]);
         $msg = 'Você achou: <b>' . e($b['name']) . '</b>! Está no seu <a href="inventory.php">inventário</a>.';
         $img = 'laugh';
-    } elseif ($n >= 20 && ($m = $db->row('select `id`,`username` from `monsters` where `level` between ? and ? order by rand() limit 1', [$player->level - 3, $player->level + 2]))) {
+    } elseif ($n >= 20 && ($m = $db->row('select `id`,`username` from `monsters` where `story`=0 and `level` between ? and ? order by rand() limit 1', [$player->level - 3, $player->level + 2]))) {
         $msg = 'Você deu de cara com <b>' . e($m['username']) . '</b>! <a class="btn" href="battlem.php?m=' . (int)$m['id'] . '">Enfrentar</a>';
         $img = 'surprised';
     } elseif ($n <= 12) {

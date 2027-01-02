@@ -23,6 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $guard = str_in($_POST, 'proteger') === '1' && $plus > PLUS_SAFE;
             if ($guard) $cost['cristal'] = 1;
             if ($e = charge($db, $p, $cost, $gold)) return $e;
+            track($db, $id, 'melhorar');
             $won = mt_rand(1, 100) <= PLUS_CHANCE[$plus + 1];
             $new = $won ? $plus + 1 : ($guard ? $plus : max(min($plus, PLUS_SAFE), $plus - 1));
             $db->execute('update `items` set `plus`=? where `id`=?', [$new, (int)$x['id']]);
@@ -44,7 +45,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             foreach ($db->execute($sql, $n ? [$id, $n] : [$id])->all() as $x) {
                 $db->execute('delete from `items` where `player_id`=? and `item_id`=?', [$id, (int)$x['id']]);
                 [$m, $q] = salvage($x);
-                $sum[$m] = ($sum[$m] ?? 0) + $q * $db->affected_rows();
+                $k = $db->affected_rows();
+                $sum[$m] = ($sum[$m] ?? 0) + $q * $k;
+                track($db, $id, 'desmanchar', $k);
             }
             if (!$sum) return 'Você não tem isso para desmanchar.';
             foreach ($sum as $m => $q) give_material($db, $id, $m, $q);

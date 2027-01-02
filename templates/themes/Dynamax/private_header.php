@@ -2,7 +2,7 @@
 /** Tema Dynamax: topo, menu e início da área principal. */
 $__now = basename($_SERVER['SCRIPT_NAME']);
 $__now = ['battlem.php' => 'monster.php', 'market_sell.php' => 'market.php', 'profile.php' => 'members.php', 'stat_points.php' => 'home.php', 'fair.php' => 'hunt.php'][$__now] ?? $__now;
-$__ic = ['home.php' => 'home', 'city.php' => 'city', 'mine.php' => 'mine', 'forge.php' => 'forge', 'hunt.php' => 'fish', 'log.php' => 'log', 'inventory.php' => 'bag', 'bank.php' => 'bank', 'hospital.php' => 'hospital', 'monster.php' => 'monster', 'battle.php' => 'arena', 'search.php' => 'explore', 'shop.php' => 'shop', 'market.php' => 'market', 'mail.php' => 'mail', 'members.php' => 'users', 'forum.php' => 'forum', 'custom.php' => 'account', 'help.php' => 'help', 'logout.php' => 'logout'];
+$__ic = ['home.php' => 'home', 'city.php' => 'city', 'quests.php' => 'quest', 'mine.php' => 'mine', 'forge.php' => 'forge', 'hunt.php' => 'fish', 'log.php' => 'log', 'inventory.php' => 'bag', 'bank.php' => 'bank', 'hospital.php' => 'hospital', 'monster.php' => 'monster', 'battle.php' => 'arena', 'search.php' => 'explore', 'shop.php' => 'shop', 'market.php' => 'market', 'mail.php' => 'mail', 'members.php' => 'users', 'forum.php' => 'forum', 'custom.php' => 'account', 'help.php' => 'help', 'logout.php' => 'logout'];
 $__css = 'templates/themes/Dynamax/style.css';
 ?><!DOCTYPE html>
 <html lang="<?= $config_language === 'en' ? 'en' : 'pt-br' ?>">

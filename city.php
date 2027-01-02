@@ -11,6 +11,7 @@ $goods = (int)$db->getone("select count(*) from `items` i join `blueprint_items`
 $left = function ($k) use ($d) { return max(0, TRIES_DAY - $d[$k]); };
 $places = [
     'Trabalho' => [
+        ['quest', 'quests.php', 'Missões', count(array_filter(daily_quests($db, $id), function ($q) { return !$q['claimed']; })) . ' em aberto hoje'],
         ['mine', 'mine.php', 'Mina', $s ? ($s['end'] > time() ? 'Você está no turno' : 'Seu pagamento está pronto') : 'Trabalhe de 1 a ' . SHIFT . ' horas por ouro'],
         ['forge', 'forge.php', 'Forja', 'Crie e melhore o seu equipamento'],
         ['hunt', 'hunt.php', 'Caça', $left('caca') . ' saídas restantes hoje'],

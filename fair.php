@@ -20,6 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $gold += $k * fair_price($x);
         }
         if ($gold) $db->execute('update `players` set `gold`=`gold`+? where `id`=?', [$gold, $id]);
+        track($db, $id, 'vender', $n);
         return [$n, $gold];
     });
     $n ? flash("Você vendeu <b>$n</b> por <b>" . number_format($gold, 0, ',', '.') . '</b> de ouro.') : flash('Você não tem isso para vender.', false);

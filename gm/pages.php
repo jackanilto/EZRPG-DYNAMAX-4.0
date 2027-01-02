@@ -12,6 +12,7 @@ $rules = [
     'Acesso' => ['acesso', [
         'general_close_game' => ['Fechar o jogo para manutenção', 'select', $yes, 'Só administradores conseguem entrar. Quem está jogando é desconectado.'],
         'register_status' => ['Cadastro de novos jogadores', 'select', ['open' => 'Aberto', 'closed' => 'Fechado'], ''],
+        'register_ip_day' => ['Contas novas por conexão, por dia', 'number', [1, 999], 'Segura robôs. Celulares da mesma operadora podem dividir a conexão, então não deixe baixo demais.'],
         'index_log_ip' => ['Registrar jogadores com o mesmo IP', 'select', $yes, 'Anota em Registros quando duas contas usam a mesma conexão.'],
         'members_default_limit' => ['Jogadores por página', 'number', [5, 200], 'Vale para a lista do jogo e a do painel.'],
     ]],

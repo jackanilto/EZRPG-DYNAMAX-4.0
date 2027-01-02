@@ -8,7 +8,7 @@ $x = $db->row('select * from `players` where `username`=?', [str_in($_GET, 'id')
 if (!$x) go('members.php');
 $u = e(rawurlencode($x['username']));
 page_top();
-echo '<div class="arena"><div class="lutador"><img src="' . avatar_url($x['avatar']) . '" alt=""></div><div class="ficha"><h2>' . e($x['username']) . '</h2>'
+echo '<div class="arena"><div class="lutador"><img src="' . avatar_url($x['avatar']) . '" alt=""></div><div class="ficha"><h2>' . e($x['username']) . '</h2>' . ($x['rank'] !== '' && $x['rank'] !== 'Membro' ? '<p class="titulo-jogador">' . e($x['rank']) . '</p>' : '')
     . $lang['keyword_level'] . ': <b>' . (int)$x['level'] . '</b><br>' . $lang['keyword_status'] . ': <b>' . $lang[$x['hp'] > 0 ? 'keyword_alive' : 'keyword_dead'] . '</b><br>'
     . $lang['keyword_kills'] . ': <b>' . (int)$x['kills'] . '</b><br>' . $lang['keyword_deaths'] . ': <b>' . (int)$x['deaths'] . '</b><br>'
     . $lang['keyword_registered'] . ': ' . date('d/m/Y', $x['registered']) . '<br>' . $lang['keyword_age'] . ': ' . intdiv(time() - $x['registered'], 86400) . ' ' . $lang['keyword_days']

@@ -11,13 +11,22 @@ if ($db->getone('select 1 from `monster_battles` where `player_id`=?', [(int)$pl
 $work = shift($db, (int)$player->id);
 $free = !$work || $work['end'] <= time();
 if ($work) $next[] = ['mine', $free ? 'Seu turno na mina acabou.' : 'Você está trabalhando na mina até ' . date('H:i', $work['end']) . '.', 'mine.php', $free ? 'Receber' : 'Ver turno'];
+$qs = daily_quests($db, (int)$player->id);
+$st = story($db, (int)$player->id);
+$ready = count(array_filter($qs, function ($q) { return $q['done'] >= $q['goal'] && !$q['claimed']; }));
+if ($c = STORY[(int)$st['chapter']] ?? null) {
+    if (story_done($db, (array)$player, $st) >= $c[5]) $next[] = ['quest', 'Você terminou o capítulo <b>' . $c[0] . '</b>.', 'quests.php', 'Receber prêmio'];
+    else $next[] = ['quest', '<b>' . $c[0] . ':</b> ' . mb_strtolower(mb_substr($c[6], 0, 1)) . mb_substr($c[6], 1) . '.', 'quests.php', 'Ver história'];
+}
+if ($ready) $next[] = ['quest', "Você tem <b>$ready</b> prêmio(s) de missão para receber.", 'quests.php', 'Receber'];
+elseif (!$c && count(array_filter($qs, function ($q) { return !$q['claimed']; }))) $next[] = ['quest', 'Há missões novas no quadro da taverna.', 'quests.php', 'Ver missões'];
 if ($player->stat_points > 0) $next[] = ['star', 'Você tem <b>' . (int)$player->stat_points . '</b> ponto(s) de atributo para usar.', 'stat_points.php', 'Distribuir'];
 if ($player->hp <= 0) $next[] = ['hospital', 'Você está sem vida e não pode lutar.', 'hospital.php', 'Ir ao hospital'];
 elseif ($player->hp < $player->maxhp * 0.4) $next[] = ['hospital', 'Sua vida está baixa.', 'hospital.php', 'Curar'];
 if ($n = unread_messages($player->id, $db)) $next[] = ['mail', "Você tem <b>$n</b> mensagem(ns) não lida(s).", 'mail.php', 'Ler'];
 if (!isset($gear['arma'])) $next[] = ['sword', 'Você está lutando sem arma.', $db->getone("select i.`id` from `items` i join `blueprint_items` b on b.`id`=i.`item_id` where i.`player_id`=? and b.`type`='weapon'", [(int)$player->id]) ? 'inventory.php' : 'shop.php', 'Conseguir uma'];
 if ($free && $player->hp > 0 && $player->energy > 0 && !($next && $next[0][0] === 'arena')
-    && ($m = $db->row('select `id`,`username`,`level` from `monsters` where `level`<=? order by `level` desc limit 1', [(int)$player->level]) ?: $db->row('select `id`,`username`,`level` from `monsters` order by `level` limit 1'))) {
+    && ($m = $db->row('select `id`,`username`,`level` from `monsters` where `story`=0 and `level`<=? order by `level` desc limit 1', [(int)$player->level]) ?: $db->row('select `id`,`username`,`level` from `monsters` where `story`=0 order by `level` limit 1'))) {
     $next[] = ['monster', '<b>' . e($m['username']) . '</b>, nível ' . (int)$m['level'] . ', é um bom adversário para você.', 'battlem.php?m=' . (int)$m['id'], 'Enfrentar'];
 }
 if ($free && $player->hp > 0 && $player->energy > 0 && !($next && $next[0][0] === 'arena') && ($w = wounds($db, (int)$player->id))) {

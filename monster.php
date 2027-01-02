@@ -8,11 +8,12 @@ define('PAGENAME', $lang['page_monsters']);
 $player = check_user($secret_key, $db);
 
 $limit = 12;
-$total = (int)$db->getone('select count(*) from `monsters`');
+$boss = story_monster_ok($db, (int)$player->id, ['story' => 1]) ? 1 : 0;
+$total = (int)$db->getone('select count(*) from `monsters` where `story`<=?', [$boss]);
 $pages = max(1, (int)ceil($total / $limit));
 $page = max(1, min($pages, posint(str_in($_GET, 'p')) ?: 1));
-$list = $db->execute('select m.*, k.`fights`, k.`wins` from `monsters` m left join `monster_memory` k on k.`monster_id`=m.`id` and k.`player_id`=? order by m.`level`, m.`id` limit ?,?',
-    [(int)$player->id, ($page - 1) * $limit, $limit])->all();
+$list = $db->execute('select m.*, k.`fights`, k.`wins` from `monsters` m left join `monster_memory` k on k.`monster_id`=m.`id` and k.`player_id`=? where m.`story`<=? order by m.`level`, m.`id` limit ?,?',
+    [(int)$player->id, $boss, ($page - 1) * $limit, $limit])->all();
 
 $hurt = wounds($db, (int)$player->id);
 page_top();

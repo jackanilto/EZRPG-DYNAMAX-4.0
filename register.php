@@ -27,6 +27,9 @@ if (isset($_POST['register'])) {
     if (!filter_var($m, FILTER_VALIDATE_EMAIL) || strlen($m) > 190) $err['m'] = $lang['error_email_format'];
     elseif ($db->getone('select `id` from `players` where `email`=?', [$m])) $err['m'] = $lang['error_email_taken'];
     if ($db->getone('select `id` from `players` where `ip`=? and `ban`>=?', [$ip, time()])) $err['ip'] = $lang['error_banned_ip'];
+    // Robôs preenchem o campo escondido e enviam rápido demais.
+    if (str_in($_POST, 'site') !== '' || time() - (int)($_SESSION['register_at'] ?? time()) < 3) $err['ip'] = 'Não deu para confirmar o cadastro. Espere alguns segundos e tente de novo.';
+    elseif (!$err && (int)$db->getone('select count(*) from `players` where `ip`=? and `registered`>?', [$ip, time() - 86400]) >= max(1, (int)($setting->register_ip_day ?? 5))) $err['ip'] = 'Muitas contas foram criadas nesta conexão hoje. Tente de novo amanhã.';
     if (!$err) {
         $db->autoexecute('players', ['username' => $u, 'password' => password_hash($p, PASSWORD_DEFAULT), 'email' => $m, 'registered' => time(), 'last_active' => time(), 'ip' => $ip, 'last_ip' => $ip]);
         require_once $head;
@@ -35,6 +38,7 @@ if (isset($_POST['register'])) {
         exit;
     }
 }
+if (!isset($_SESSION['register_at'])) $_SESSION['register_at'] = time();
 $show = function ($k) use ($err) { return isset($err[$k]) ? '<div class="aviso erro">' . $err[$k] . '</div>' : ''; };
 require_once $head;
 ?>
@@ -44,6 +48,7 @@ require_once $head;
 <?= $show('m') ?><label><?= $lang['keyword_email'] ?><input type="email" name="email" autocomplete="email" required value="<?= e($m) ?>"></label>
 <?= $show('p') ?><label><?= $lang['keyword_password'] ?><input type="password" name="password" autocomplete="new-password" required><small>Mínimo de 8 caracteres</small></label>
 <label><?= $lang['keyword_verify_pass'] ?><input type="password" name="password2" autocomplete="new-password" required></label>
+<div class="fora" aria-hidden="true"><label>Não preencha<input type="text" name="site" tabindex="-1" autocomplete="off"></label></div>
 <button class="btn cheio" name="register" value="1"><?= $lang['keyword_register'] ?></button>
 </form><p>Já tem conta? <a href="index.php">Entrar</a></p></section>
 <?php require_once $foot;

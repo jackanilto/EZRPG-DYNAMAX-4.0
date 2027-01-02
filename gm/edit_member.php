@@ -64,7 +64,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $log = 'desbaniu';
     } elseif ($do === 'apagar' && !$me) {
         $db->transaction(function ($db) use ($id) {
-            foreach (['items', 'user_log', 'monster_battles', 'monster_memory', 'monster_wounds', 'player_buffs', 'player_mining', 'player_day', 'player_materials'] as $t) $db->execute("delete from `$t` where `player_id`=?", [$id]);
+            foreach (['items', 'user_log', 'monster_battles', 'monster_memory', 'monster_wounds', 'player_buffs', 'player_mining', 'player_day', 'player_materials', 'player_quests', 'player_story', 'password_resets'] as $t) $db->execute("delete from `$t` where `player_id`=?", [$id]);
             $db->execute('delete from `mail` where `to`=?', [$id]);
             $db->execute("update `market` set `sold`='t' where `seller_id`=? and `sold`='f'", [$id]);
             $db->execute('delete from `players` where `id`=?', [$id]);

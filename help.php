@@ -25,8 +25,8 @@ page_top();
 </ul>
 <p>Antes de cada turno aparece um <b>sinal</b> do que o monstro pretende. Os menos inteligentes se entregam quase sempre; os mais inteligentes disfarçam.</p>
 <h2>Fugir e voltar</h2>
-<p>Se você conseguir fugir, o monstro <b>continua ferido</b> para você. Cure-se no <a href="hospital.php">hospital</a> e volte para terminar o serviço, mas não demore: ele se recupera o tempo todo, e cada monstro tem o seu ritmo. O Lobisomem se cura rápido; a Caveira Ancestral, bem devagar.</p>
-<ul><li>O mesmo vale para empate e para luta deixada parada por mais de 2 minutos.</li><li>Se você for derrotado, ele volta inteiro.</li><li>Cada jogador tem os seus próprios ferimentos: os golpes dos outros não contam para você.</li></ul>
+<p>O dano que você causa em um monstro <b>continua valendo</b> se você fugir, empatar ou for derrotado. Cure-se no <a href="hospital.php">hospital</a> e volte para terminar o serviço. Ele se recupera o tempo todo, mas devagar, e cada monstro tem o seu ritmo: o Lobisomem fica inteiro em 3 horas, e a Caveira Ancestral em 12. A ficha mostra com quanta vida você o deixou e quanto ele já recuperou.</p>
+<ul><li>Em uma luta deixada parada por mais de 2 minutos, ele também se recupera, no mesmo ritmo.</li><li>Só volta inteiro na hora se você vencer.</li><li>Cada jogador tem os seus próprios ferimentos: os golpes dos outros não contam para você.</li></ul>
 <h2>Poções e bufs</h2>
 <p>Compre na <a href="shop.php?act=potion">loja</a> ou no <a href="market.php">mercado</a>, ou ache explorando. Use pelo <a href="inventory.php">inventário</a>.</p>
 <ul><li><b>Vida:</b> age na hora. Durante a luta, use o botão da própria luta: gasta o turno, até <?= BATTLE_POTIONS ?> por luta.</li><li><b>Energia:</b> age na hora, até <?= ENERGY_POTIONS_DAY ?> por dia.</li><li><b>Força, agilidade e vigor:</b> são bufs. Aparecem acima do seu avatar com o tempo que falta. Tome antes de começar a luta.</li></ul>
@@ -40,6 +40,8 @@ page_top();
 <p>Na <a href="forge.php">forja</a> você cria peças e melhora as que já tem, até +<?= PLUS_MAX ?>.</p>
 <ul><?php foreach (MATERIALS as $m) echo '<li><b>' . $m['nome'] . ':</b> ' . $m['de'] . '.</li>'; ?></ul>
 <p>Até +<?= PLUS_SAFE ?> nunca falha. Depois a chance cai aos poucos, de <?= PLUS_CHANCE[4] ?>% em +4 até <?= PLUS_CHANCE[10] ?>% em +10. De +5 em diante, uma falha tira um nível, a menos que você use um cristal. A peça nunca quebra.</p>
+<h2>Missões</h2>
+<p>A <a href="quests.php">história de Arthan</a> tem <?= count(STORY) ?> capítulos e mostra cada parte do jogo. No quadro da taverna há três missões novas por dia. Quem completa as três em dias seguidos ganha cada vez mais, e um cristal a cada sétimo dia.</p>
 <h2>Atributos</h2>
 <p><b>Força</b> aumenta o dano. <b>Vitalidade</b> dá 20 de vida máxima e reduz o dano recebido. <b>Agilidade</b> faz agir primeiro, errar menos e às vezes bater duas vezes. Cada nível dá 3 pontos para distribuir.</p>
 <h2>Energia e vida</h2>

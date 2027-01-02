@@ -20,6 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $foe = $rows[$tid];
         if ($db->getone('select 1 from `monster_battles` where `player_id`=?', [(int)$me['id']])) return 'Termine antes a sua luta contra o monstro.';
         if ($w = busy($db, (int)$me['id'])) return $w;
+        if (busy($db, $tid)) return e($foe['username']) . ' está trabalhando na mina e não pode ser atacado agora.';
         if ($foe['hp'] <= 0) return $lang['error_dead_user'];
         if ($me['energy'] <= 0) return $lang['error_no_energy'];
         if ($me['hp'] <= 0) return $lang['error_dead'];
@@ -31,10 +32,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $b = Battle::fighter(buffed($db, $foe) + ['atk' => $gf['ataque'], 'def' => $gf['defesa'], 'dano' => $gf['dano'], 'prot' => $gf['protecao'], 'heals' => 1]);
         $ma = $mb = MonsterAI::emptyMemory();
         $mine = $his = '';
+        $log = [];
         for ($i = 1, $max = max(1, (int)$setting->battle_round_limit); $i <= $max && $a['hp'] > 0 && $b['hp'] > 0; $i++) {
             $xa = MonsterAI::choose($a, $b, $mb, 6);
             $xb = MonsterAI::choose($b, $a, $ma, 6);
+            $hp = [$a['hp'], $b['hp']];
             $ev = Battle::turn($a, $b, $xa, $xb);
+            $log[] = ['ev' => $ev, 'hp' => $hp];
             $ma = MonsterAI::observe($ma, $xa);
             $mb = MonsterAI::observe($mb, $xb);
             $mine .= "<h4>Turno $i</h4>" . battle_text($ev, $a['name'], $b['name']);
@@ -42,12 +46,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             unset($y);
             $his .= "<h4>Turno $i</h4>" . battle_text($ev, $b['name'], $a['name']);
         }
+        $show = [$log, $a, $b, $foe['avatar'], $tid];
         $db->execute('update `players` set `hp`=?,`energy`=`energy`-1 where `id`=?', [$a['hp'], (int)$me['id']]);
         $db->execute('update `players` set `hp`=? where `id`=?', [$b['hp'], $tid]);
 
         if ($a['hp'] > 0 && $b['hp'] > 0) {
             addlog($tid, sprintf($lang['msg_log_draw'], e($a['name'])), $his);
-            return ['empate', $lang['msg_battle_draw'], $mine, 0];
+            return ['empate', $lang['msg_battle_draw'], $mine, 0, $show];
         }
         $won = $b['hp'] <= 0;
         [$w, $l] = $won ? [$me, $foe] : [$foe, $me];
@@ -64,10 +69,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $up = gain_exp($db, $w['id'], $exp);
         if ($won) {
             addlog($tid, sprintf($lang['msg_log_lost'], e($a['name'])), $his);
-            return ['vitoria', sprintf($lang['msg_battle_winnings'], $exp, $gold), $mine, $up];
+            return ['vitoria', sprintf($lang['msg_battle_winnings'], $exp, $gold), $mine, $up, $show];
         }
         addlog($tid, $up ? sprintf($lang['msg_log_level'], e($a['name']), $gold) : sprintf($lang['msg_log_won'], e($a['name']), $exp, $gold), $his);
-        return ['derrota', sprintf($lang['msg_battle_losses'], $exp, $gold), $mine, 0];
+        return ['derrota', sprintf($lang['msg_battle_losses'], $exp, $gold), $mine, 0, $show];
     });
     if (is_string($r)) {
         flash($r, false);
@@ -76,7 +81,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $player = check_user($secret_key, $db);
     page_top();
     $t = ['vitoria' => 'Vitória!', 'derrota' => 'Você foi derrotado', 'empate' => 'Empate'];
-    echo '<div class="fim ' . $r[0] . '"><h2>' . $t[$r[0]] . '</h2><p>' . $r[1] . '</p>' . ($r[3] ? '<p><b>' . $lang['msg_levelup'] . '</b></p>' : '') . '<p><a class="btn claro" href="battle.php">Voltar à arena</a></p></div><section class="painel diario"><h2>Diário da luta</h2>' . $r[2] . '</section>';
+    echo '<div class="fim ' . $r[0] . '"><h2>' . $t[$r[0]] . '</h2><p>' . $r[1] . '</p>' . ($r[3] ? '<p><b>' . $lang['msg_levelup'] . '</b></p>' : '') . '<p><a class="btn claro" href="battle.php">Voltar à arena</a></p></div>';
+    [$log, $a, $b, $pic, $tid] = $r[4];
+    [$ev, $hp] = stage_events($log, 0);
+    echo '<div class="arena"' . stage_data(['heroi' => hero_look($db, (int)$player->id), 'rival' => hero_look($db, $tid), 'monstro' => '', 'eventos' => $ev, 'vida' => $hp, 'caiu' => ['vitoria' => 'b', 'derrota' => 'a'][$r[0]] ?? '']) . '>' . fighter_card($a, avatar_url($player->avatar)) . '<div class="versus">X</div>' . fighter_card($b, avatar_url($pic)) . '</div>' . stage_script();
+    echo '<section class="painel diario"><h2>Diário da luta</h2>' . $r[2] . '</section>';
     page_bottom();
     exit;
 }
@@ -84,7 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $name = str_in($_GET, 'username');
 $from = posint(str_in($_GET, 'fromlevel'));
 $to = posint(str_in($_GET, 'tolevel'));
-$sql = 'select `id`,`username`,`level`,`avatar` from `players` where `id`<>? and `hp`>0 and `level`>=?';
+$sql = 'select `id`,`username`,`level`,`avatar`,(select count(*) from `player_mining` w where w.`player_id`=`players`.`id` and w.`started`+w.`hours`*3600>unix_timestamp()) as `mine` from `players` where `id`<>? and `hp`>0 and `level`>=?';
 $val = [(int)$player->id, max($from, $player->level - (int)$setting->battle_min_level)];
 if ($name !== '') { $sql .= ' and `username` like ?'; $val[] = '%' . addcslashes($name, '%_\\') . '%'; }
 if ($to) { $sql .= ' and `level`<=?'; $val[] = $to; }
@@ -101,7 +110,7 @@ page_top();
 <table id="forum-list" width="100%"><tr><th align="left"><?= $lang['keyword_username'] ?></th><th align="left"><?= $lang['keyword_level'] ?></th><th></th></tr>
 <?php foreach ($list as $x): ?>
 <tr><td><a href="profile.php?id=<?= e(rawurlencode($x['username'])) ?>"><?= e($x['username']) ?></a></td><td><?= (int)$x['level'] ?></td>
-<td><form method="post" action="battle.php"><input type="hidden" name="username" value="<?= e($x['username']) ?>"><button class="btn"><?= icon('arena') . $lang['keyword_attack'] ?></button></form></td></tr>
+<td><?php if ($x['mine']): ?><span class="suave"><?= icon('mine') ?> Na mina</span><?php else: ?><form method="post" action="battle.php"><input type="hidden" name="username" value="<?= e($x['username']) ?>"><button class="btn"><?= icon('arena') . $lang['keyword_attack'] ?></button></form><?php endif; ?></td></tr>
 <?php endforeach; ?></table>
 <?php }
 page_bottom();

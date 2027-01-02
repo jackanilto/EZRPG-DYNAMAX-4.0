@@ -36,6 +36,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $d['mine_hours'] = max(0, $d['mine_hours'] - ($s['hours'] - $done));
             save_today($db, $d);
         }
+        track($db, $id, 'mina', $done);
         $v = mine_pay((int)$s['pay'], $done);
         $db->execute('update `players` set `gold`=`gold`+? where `id`=?', [$v, $id]);
         $ores = mine_ores((string)$s['ore'], $done);

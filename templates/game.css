@@ -327,3 +327,39 @@ a.quadro{cursor:pointer}a.quadro:hover{border-color:#fff}
 .capa h1 span{display:block;font-size:22px;margin:0 0 8px}
 .capa h1 .logo{display:block;width:min(420px,100%);height:auto;margin:0;border:0}
 @media (max-width:600px){.marca .logo{height:32px}}
+
+/* Missões */
+.capitulo{text-align:left}.capitulo h2{margin:2px 0 8px;font-size:28px}.capitulo>p{max-width:66ch}.capitulo .barra{max-width:420px}
+.objetivo{font-size:18px}
+.premio{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;padding:0}
+.premio li{display:flex;align-items:center;gap:6px;margin:0}.premio img{width:24px;height:24px;margin:0;border:0}
+.missoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:0 0 18px;text-align:left}
+.missao{display:flex;flex-direction:column;margin:0}.missao h3{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:18px;line-height:1.3}
+.missao>form,.missao>a,.missao>p:last-child{margin-top:auto}.missao.feita{opacity:.65}
+.sequencia{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0;padding:0;text-align:center}
+.sequencia li{margin:0;padding:8px 2px;border:1px solid var(--g-linha);border-radius:8px;background:var(--g-papel2);color:var(--g-tinta);line-height:1.3;font-variant-numeric:lining-nums}
+.sequencia b{display:block;font-size:14px;color:var(--g-suave)}.sequencia img{display:block;width:22px;height:22px;margin:2px auto 0;border:0}
+.sequencia .feito{border-color:var(--g-acao);box-shadow:inset 0 0 0 1px var(--g-acao)}
+.titulo-jogador{margin:0 0 8px;font-weight:700;color:var(--g-acao)}
+.fora{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (max-width:600px){.sequencia{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Palco da luta */
+.palco{position:relative;margin:0 0 12px;border-radius:10px;overflow:hidden;border:1px solid var(--g-linha);background:#11171a}
+.palco canvas{display:block;width:100%;height:clamp(236px,100vh - 445px,350px)}
+body:has(.palco) .titulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.palco-botoes{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.palco-botoes button{margin:0;padding:5px 11px;min-height:34px;border:0;border-radius:6px;background:rgba(10,14,16,.72);color:#efe9dc;font:inherit;font-size:14px;cursor:pointer}
+.palco-botoes button:hover{background:rgba(10,14,16,.92)}
+.palco-botoes [hidden]{display:none}
+.arena.com-palco:not(.solo){align-items:center;gap:12px}
+.com-palco:not(.solo) .lutador{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 12px;align-items:center;max-width:none;text-align:left}
+.com-palco:not(.solo) .retrato{grid-row:1/4}.com-palco:not(.solo) .lutador img{width:58px;height:58px;border-radius:8px}
+.com-palco:not(.solo) .lutador h3{margin:0;font-size:17px}.com-palco:not(.solo) .barra i{transition:width .25s}
+.com-palco:not(.solo) .lutador:last-child{grid-template-columns:minmax(0,1fr) 58px;text-align:right}
+.com-palco:not(.solo) .lutador:last-child>*{grid-column:1}.com-palco:not(.solo) .lutador:last-child .retrato{grid-column:2}
+.com-palco .versus b{font-size:24px}
+.fim.espera{visibility:hidden}
+.enviando .golpes,.enviando .extras{opacity:.6;pointer-events:none}
+@media (max-width:600px){.palco canvas{height:clamp(190px,100vh - 590px,290px)}.palco~.sinal{padding:8px 12px;margin:0 0 10px;font-size:16px}.com-palco:not(.solo) .lutador{grid-template-columns:40px minmax(0,1fr);gap:0 8px}.com-palco:not(.solo) .lutador:last-child{grid-template-columns:minmax(0,1fr) 40px}.com-palco:not(.solo) .lutador img{width:40px;height:40px}.com-palco:not(.solo) .lutador h3{font-size:15px}.com-palco.solo .lutador{display:none}}
+@media (max-width:600px){.palco~.golpes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.palco~.golpes button{min-height:0;padding:10px 4px}.palco~.golpes button:last-child{grid-column:span 2}.palco~.golpes small{display:none}.palco~.golpes b{font-size:15px}}

@@ -2,9 +2,9 @@
 
 # Reino de Arthan
 
-RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#19-créditos).
+RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#20-créditos).
 
-**Versão atual: 5.5.3** (01/01/2027)
+**Versão atual: 5.7.1** (01/01/2027)
 
 ![Luta contra a Águia de Fogo](docs/imagens/batalha.jpg)
 
@@ -20,16 +20,17 @@ RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem 
 8. [Exploração](#8-exploração)
 9. [Cidade, mina, caça e pesca](#9-cidade-mina-caça-e-pesca)
 10. [Forja e materiais](#10-forja-e-materiais)
-11. [Comunidade](#11-comunidade)
-12. [Visual e celular](#12-visual-e-celular)
-13. [Painel de administração](#13-painel-de-administração)
-14. [Tarefas automáticas](#14-tarefas-automáticas)
-15. [Segurança](#15-segurança)
-16. [Instalação e atualização](#16-instalação-e-atualização)
-17. [Onde mexer no código](#17-onde-mexer-no-código)
-18. [Histórico de modificações](#18-histórico-de-modificações)
-19. [Créditos](#19-créditos)
-20. [Licença e uso livre](#20-licença-e-uso-livre)
+11. [Missões e história](#11-missões-e-história)
+12. [Comunidade](#12-comunidade)
+13. [Visual e celular](#13-visual-e-celular)
+14. [Painel de administração](#14-painel-de-administração)
+15. [Tarefas automáticas](#15-tarefas-automáticas)
+16. [Segurança](#16-segurança)
+17. [Instalação e atualização](#17-instalação-e-atualização)
+18. [Onde mexer no código](#18-onde-mexer-no-código)
+19. [Histórico de modificações](#19-histórico-de-modificações)
+20. [Créditos](#20-créditos)
+21. [Licença e uso livre](#21-licença-e-uso-livre)
 
 ## 1. Especificações
 
@@ -72,15 +73,34 @@ A cada turno você escolhe uma ação. O monstro já escolheu a dele, e as duas 
 
 ### Fugir, se curar e voltar
 
-Se você consegue fugir, o monstro **continua ferido** para você. Dá tempo de ir ao hospital e voltar, mas ele se recupera o tempo todo, cada um no seu ritmo.
+O dano causado em um monstro **continua valendo** quando você foge, empata ou é derrotado. Dá tempo de se curar e voltar, mas ele se recupera o tempo todo, cada um no seu ritmo, sempre mais devagar que o jogador.
 
 - A vida dele aparece na lista de monstros, na ficha e na página inicial, com o tempo que falta para ficar inteiro.
 - Empate também guarda o ferimento. Luta deixada parada por mais de 2 minutos conta como descanso para o monstro.
-- Derrotado ou vencedor, o monstro volta inteiro na luta seguinte.
+- A ficha mostra com quanta vida você o deixou, há quanto tempo, e quanto ele já recuperou.
+- Ele só volta inteiro de uma vez depois que você vence.
 - Cada jogador tem os seus próprios ferimentos.
 - O ritmo é ajustado no painel, no campo **Recuperação completa (minutos)**.
 
 ![Monstro ferido depois de uma fuga](docs/imagens/ferido.jpg)
+
+### Luta animada
+
+A luta acontece em um palco HTML5 (Canvas), com personagens de corpo inteiro, sem plugin nem biblioteca externa.
+
+![Luta animada](docs/imagens/anim-palco.gif)
+
+- **11 monstros articulados:** humanoides, quadrúpedes, ave e feiticeiro, cada um com o seu jeito de atacar e de cair.
+- **Herói com o seu equipamento:** as cores mudam com a faixa de cada peça, aparecem escudo, capa e colar, e a arma brilha a partir de +7.
+- **7 cenários** para os monstros, com neve, brasas, folhas ou névoa, e uma arena com plateia para as lutas entre jogadores.
+- **Cada golpe tem o seu movimento:** o pesado salta e treme a tela, o rápido avança direto, a defesa solta faíscas azuis.
+- **Sem recarregar a página** entre os turnos. Lutas longas têm o botão **Pular**.
+- **Som** opcional, começa desligado.
+- Quem decide o resultado é sempre o servidor; o palco só mostra. Com **reduzir movimento** ligado no aparelho, ou sem JavaScript, a luta aparece em retratos.
+
+Em **Painel > Monstros > Editar > Corpo na luta animada** você escolhe o corpo de um monstro novo. No automático, ele segue a imagem, e uma imagem desconhecida usa o Morto-vivo.
+
+![Os monstros](docs/imagens/corpos.jpg)
 
 ## 3. Inteligência dos monstros
 
@@ -117,16 +137,16 @@ Para medir a IA em lutas simuladas: `php tests/ia.php`. Com atributos iguais, o 
 
 | Monstro | Nível | Inteligência | Estilo | Vida | Ouro | Recupera tudo em |
 |---|---|---|---|---|---|---|
-| Morto-vivo | 1 | 1 | Equilibrado | 40 | 30 | 3 h |
-| Lobisomem | 2 | 2 | Agressivo | 55 | 45 | 1 h |
-| Guardião da Floresta | 4 | 3 | Cauteloso | 160 | 80 | 1 h 30 min |
-| Minotauro | 6 | 4 | Furioso | 230 | 120 | 2 h 30 min |
-| Fera da Neve | 8 | 5 | Agressivo | 300 | 170 | 2 h |
-| Águia de Fogo | 10 | 6 | Astuto | 360 | 230 | 1 h 15 min |
-| Caveira Ancestral | 13 | 7 | Cauteloso | 490 | 320 | 4 h |
-| Unicórnio Sombrio | 16 | 8 | Astuto | 580 | 450 | 1 h 30 min |
-| Carneiro do Abismo | 20 | 9 | Furioso | 680 | 650 | 2 h 15 min |
-| Senhor do Cristal | 25 | 10 | Astuto | 800 | 1000 | 1 h 45 min |
+| Morto-vivo | 1 | 1 | Equilibrado | 40 | 30 | 9 h |
+| Lobisomem | 2 | 2 | Agressivo | 55 | 45 | 3 h |
+| Guardião da Floresta | 4 | 3 | Cauteloso | 160 | 80 | 4 h 30 min |
+| Minotauro | 6 | 4 | Furioso | 230 | 120 | 7 h 30 min |
+| Fera da Neve | 8 | 5 | Agressivo | 300 | 170 | 6 h |
+| Águia de Fogo | 10 | 6 | Astuto | 360 | 230 | 3 h 45 min |
+| Caveira Ancestral | 13 | 7 | Cauteloso | 490 | 320 | 12 h |
+| Unicórnio Sombrio | 16 | 8 | Astuto | 580 | 450 | 4 h 30 min |
+| Carneiro do Abismo | 20 | 9 | Furioso | 680 | 650 | 6 h 45 min |
+| Senhor do Cristal | 25 | 10 | Astuto | 800 | 1000 | 5 h 15 min |
 
 A lista mostra o risco de cada um em relação ao seu nível: fácil, justo, difícil ou mortal.
 
@@ -338,7 +358,24 @@ Custa um quarto do preço da loja, mais os materiais. A receita sai do espaço e
 - Cada nível soma 3% ao ataque ou à defesa da peça (no mínimo 0,2), ou 0,1% às peças de porcentagem.
 - O nível acompanha a peça no mercado, e a loja paga 10% a mais por nível.
 
-## 11. Comunidade
+## 11. Missões e história
+
+![Missões](docs/imagens/missoes.jpg)
+
+### A história de Arthan
+
+São 10 capítulos curtos que contam o que aconteceu com o fundador da vila e apresentam cada parte do jogo: loja, luta, caça, feira, mina e forja. No último, o jogador enfrenta o **Rei das Cinzas**, nível 12, que só aparece para quem chegou lá. Quem termina ganha 3 cristais e o título **Herói de Arthan**, mostrado no perfil.
+
+![Rei das Cinzas](docs/imagens/chefe.jpg)
+
+### Quadro da taverna
+
+- Três missões por dia, conforme o nível: uma de luta, uma de coleta e uma na vila.
+- Cada uma paga ouro (40 + 25 por nível), experiência (5 por nível) e material.
+- Completar as três dá um bônus de 10 de ouro por nível, multiplicado pelos dias seguidos, até o sétimo. Todo sétimo dia dá também 1 cristal.
+- Pular um dia recomeça a sequência.
+
+## 12. Comunidade
 
 - **Fórum** com categorias, tópicos fixos e trancados, citação, imagens e vídeos do YouTube.
 - **Mensagens** entre jogadores.
@@ -353,7 +390,7 @@ Custa um quarto do preço da loja, mais os materiais. A receita sai do espaço e
 
 ![Minha conta](docs/imagens/conta.jpg)
 
-## 12. Visual e celular
+## 13. Visual e celular
 
 ### Animações
 
@@ -367,9 +404,7 @@ Feitas só com SVG, CSS e um pouco de JavaScript, sem vídeo nem biblioteca exte
 |---|---|
 | ![Forjando](docs/imagens/anim-forja.gif) | ![Pescando](docs/imagens/anim-pesca.gif) |
 
-Na luta, cada golpe do último turno é mostrado na ordem, com avanço, corte, tremor e número de dano:
-
-![Luta](docs/imagens/anim-luta.gif)
+A luta tem um palco próprio, explicado na [seção 2](#2-batalha-por-turnos).
 
 Na cidade, o personagem passeia pela rua. Quem pede menos movimento no sistema do aparelho vê tudo parado.
 
@@ -393,7 +428,7 @@ Dentro do jogo, a página **Como jogar** explica golpes, atributos e a inteligê
 
 ![Como jogar](docs/imagens/ajuda.jpg)
 
-## 13. Painel de administração
+## 14. Painel de administração
 
 Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, editar exige 85 e mudar nome e idioma exige 90.
 
@@ -421,7 +456,7 @@ Entra quem tem nível de administrador acima de 20. Ver jogadores exige 75, edit
 
 O painel cuida ainda de menu do jogo, módulos, limpeza e registros.
 
-## 14. Tarefas automáticas
+## 15. Tarefas automáticas
 
 Ficam em **Painel > Regras do jogo > Tarefas automáticas**, com o endereço pronto, o comando para Windows e para Linux ou cPanel, e o botão **Executar agora**.
 
@@ -435,7 +470,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 
 ![Tarefas automáticas](docs/imagens/painel-tarefas.jpg)
 
-## 15. Segurança
+## 16. Segurança
 
 - Senhas guardadas com bcrypt. As antigas são convertidas no primeiro login.
 - Proteção contra requisições forjadas (CSRF) em todos os formulários.
@@ -446,7 +481,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 - Preços e donos dos itens vêm sempre do banco, nunca do formulário.
 - A senha do banco fica em `config.local.php`, fora do Git.
 
-## 16. Instalação e atualização
+## 17. Instalação e atualização
 
 **Do zero**
 
@@ -454,7 +489,7 @@ O endereço tem uma chave secreta (`cron.php?vida=CHAVE`). Sem ela nada é execu
 2. Envie os arquivos para o servidor.
 3. Abra `seusite/install.php`, preencha e clique em **Instalar ou atualizar**.
 4. Apague o `install.php`.
-5. Configure as [tarefas automáticas](#14-tarefas-automáticas).
+5. Configure as [tarefas automáticas](#15-tarefas-automáticas).
 
 **Da versão 4.0 em diante**
 
@@ -472,6 +507,10 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 4. Abra `install.php` e informe o mesmo banco. Jogadores, itens, fórum e mensagens são mantidos.
 5. Apague o `install.php`.
 
+**Recuperação de senha por e-mail**
+
+Em **Painel > Nome, idioma e e-mail**, preencha o remetente com um endereço do seu domínio, confira o endereço do jogo, salve e use **Enviar um teste para mim**. Até o remetente ser preenchido, a página avisa que a recuperação está desligada. O link vale 1 hora e uma vez só, e o banco guarda apenas o resumo dele.
+
 **Publicação automática pelo GitHub**
 
 O arquivo `.github/workflows/deploy.yml` envia o jogo para a hospedagem a cada push no ramo `main`.
@@ -483,7 +522,7 @@ O arquivo `.github/workflows/deploy.yml` envia o jogo para a hospedagem a cada p
 
 Antes de enviar, ele confere se há erro de sintaxe no PHP e, se houver, não publica. O `config.local.php` e os avatares dos jogadores ficam como estão no servidor. Mudanças só no README ou em `docs/` não disparam o envio.
 
-## 17. Onde mexer no código
+## 18. Onde mexer no código
 
 | Quero mudar | Arquivo |
 |---|---|
@@ -491,7 +530,10 @@ Antes de enviar, ele confere se há erro de sintaxe no PHP e, se houver, não pu
 | Ferimentos e recuperação dos monstros | `lib/wounds.php` |
 | Espaços de equipamento e o que cada um dá | `lib/equipment.php` |
 | Desenhos dos itens | `images/items/` |
+| Capítulos, missões do dia e prêmios | `lib/quests.php` |
+| Envio de e-mail | `lib/mailer.php` |
 | Materiais, receitas e chances da forja | `lib/forge.php` |
+| Palco da luta: corpos, cenários, golpes e som | `lib/palco.js` |
 | Personagem e cenas animadas | `lib/scene.php` e a seção Cenas de `templates/game.css` |
 | Pagamento da mina, saídas, chances e preços da feira | `lib/work.php` |
 | Mapa da cidade | `images/city/cidade.svg` |
@@ -510,7 +552,7 @@ Antes de enviar, ele confere se há erro de sintaxe no PHP e, se houver, não pu
 | Visual do painel | `gm/admin.css` |
 | Tabelas e dados iniciais | `lib/migrate.php` e `lib/upgrade.php` |
 
-## 18. Histórico de modificações
+## 19. Histórico de modificações
 
 A cada mudança no jogo:
 
@@ -518,6 +560,42 @@ A cada mudança no jogo:
 2. Atualize a seção da característica que mudou e a versão no início deste arquivo.
 3. Troque a foto em `docs/imagens/`, mantendo o mesmo nome, se a tela mudou.
 4. Atualize `$version` em `config.php`.
+
+### 5.7.1 (02/01/2027)
+
+**Corrigido**
+
+- O dano causado no monstro também vale depois de uma derrota. Antes ele voltava inteiro. Apontado por Janilto.
+- Os monstros se recuperavam mais rápido que o jogador. Agora levam o triplo do tempo. Quem já tinha mudado o valor no painel fica com o seu.
+- A ficha do monstro mostra o histórico: com quanta vida ficou, há quanto tempo e quanto recuperou.
+
+### 5.7 (02/01/2027)
+
+**Novo**
+
+- Luta animada em HTML5, com personagens de corpo inteiro. Pedido de Janilto.
+- Lutas da arena também são reproduzidas, com o equipamento dos dois jogadores.
+- Escolha do corpo de cada monstro no painel.
+
+**Mudou**
+
+- Os turnos não recarregam mais a página.
+
+### 5.6 (02/01/2027)
+
+**Novo**
+
+- Missões do dia, com prêmio que cresce em dias seguidos.
+- História de Arthan em 10 capítulos, com chefe próprio e título.
+- "Esqueci minha senha", por e-mail.
+
+**Segurança**
+
+- Cadastro com proteção contra robôs: campo escondido, tempo mínimo e limite de contas por conexão, ajustável em **Painel > Regras do jogo**.
+
+**Mudou**
+
+- Quem está trabalhando na mina não pode ser atacado na arena.
 
 ### 5.5.3 (01/01/2027)
 
@@ -664,7 +742,7 @@ A cada mudança no jogo:
 - ADOdb de 2009, trocado por `lib/database.php`.
 - Arquivos que expunham dados do servidor ou de pessoas: `example.php`, `error_log`, `SQL.sql` e `SQL_OLD.sql`.
 
-## 19. Créditos
+## 20. Créditos
 
 | Quem | O que fez | Onde encontrar |
 |---|---|---|
@@ -685,7 +763,7 @@ Se você participou e não está na lista, abra uma issue que o seu nome entra.
 
 ![Página de créditos](docs/imagens/creditos.jpg)
 
-## 20. Licença e uso livre
+## 21. Licença e uso livre
 
 Pode baixar, usar, estudar, modificar e republicar. O arquivo `LICENSE.txt`, que veio com o projeto, é a [Creative Commons BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), e ela pede três coisas:
 
