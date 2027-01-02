@@ -4,7 +4,7 @@
 
 RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#19-créditos).
 
-**Versão atual: 5.5.1** (01/01/2027)
+**Versão atual: 5.5.2** (01/01/2027)
 
 ![Luta contra a Águia de Fogo](docs/imagens/batalha.jpg)
 
@@ -472,6 +472,17 @@ Na primeira visita depois de atualizar para a 5.0, o tema Dynamax é ligado uma 
 4. Abra `install.php` e informe o mesmo banco. Jogadores, itens, fórum e mensagens são mantidos.
 5. Apague o `install.php`.
 
+**Publicação automática pelo GitHub**
+
+O arquivo `.github/workflows/deploy.yml` envia o jogo para a hospedagem a cada push no ramo `main`.
+
+1. Instale o jogo na hospedagem uma vez, com o `install.php`.
+2. Na hospedagem, crie uma conta de FTP que aponte direto para a pasta do jogo.
+3. No GitHub, em **Settings > Secrets and variables > Actions**, crie `FTP_SERVER`, `FTP_USERNAME` e `FTP_PASSWORD`.
+4. Faça um push, ou use **Actions > Publicar no site > Run workflow**.
+
+Antes de enviar, ele confere se há erro de sintaxe no PHP e, se houver, não publica. O `config.local.php` e os avatares dos jogadores ficam como estão no servidor. Mudanças só no README ou em `docs/` não disparam o envio.
+
 ## 17. Onde mexer no código
 
 | Quero mudar | Arquivo |
@@ -507,6 +518,10 @@ A cada mudança no jogo:
 2. Atualize a seção da característica que mudou e a versão no início deste arquivo.
 3. Troque a foto em `docs/imagens/`, mantendo o mesmo nome, se a tela mudou.
 4. Atualize `$version` em `config.php`.
+
+### 5.5.2 (01/01/2027)
+
+- Publicação automática na hospedagem pelo GitHub.
 
 ### 5.5.1 (01/01/2027)
 

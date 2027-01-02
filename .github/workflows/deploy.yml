@@ -1,0 +1,48 @@
+# Envia o jogo para a hospedagem a cada push no ramo main.
+# Precisa de três segredos em Settings > Secrets and variables > Actions:
+#   FTP_SERVER, FTP_USERNAME e FTP_PASSWORD
+# A conta de FTP deve apontar direto para a pasta do subdomínio.
+name: Publicar no site
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Conferir o PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Enviar por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ./
+          # Não vão para o site. O config.local.php e os avatares dos jogadores
+          # só existem no servidor, e o envio não mexe neles.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            docs/**
+            tests/**
+            README.md
+            install.php
+            config.local.php
+            config.exemplo.php

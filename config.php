@@ -16,4 +16,4 @@ $config_name     = 'Reino de Arthan';
 if (is_file(__DIR__ . '/config.local.php')) require __DIR__ . '/config.local.php';
 if ($config_name === 'RPG DynaMax') $config_name = 'Reino de Arthan'; // nome usado até a 5.5
 
-$version = '5.5.1';
+$version = '5.5.2';
