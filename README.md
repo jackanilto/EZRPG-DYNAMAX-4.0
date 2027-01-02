@@ -4,7 +4,7 @@
 
 RPG de navegador em português, feito em PHP e MySQL, com monstros que aprendem como você luta. É baseado no **ezRPG**, de Zeggy, e no **ezRPG DynaMax**, de [Bogatabeav](https://github.com/bogatabeav). Veja os [créditos](#19-créditos).
 
-**Versão atual: 5.5.2** (01/01/2027)
+**Versão atual: 5.5.3** (01/01/2027)
 
 ![Luta contra a Águia de Fogo](docs/imagens/batalha.jpg)
 
@@ -518,6 +518,10 @@ A cada mudança no jogo:
 2. Atualize a seção da característica que mudou e a versão no início deste arquivo.
 3. Troque a foto em `docs/imagens/`, mantendo o mesmo nome, se a tela mudou.
 4. Atualize `$version` em `config.php`.
+
+### 5.5.3 (01/01/2027)
+
+- A publicação pelo GitHub não envia mais arquivos vazios, que derrubavam a conexão FTPS.
 
 ### 5.5.2 (01/01/2027)
 

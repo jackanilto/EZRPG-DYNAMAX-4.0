@@ -27,6 +27,10 @@ jobs:
       - name: Conferir o PHP
         run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 
+      # Alguns servidores FTPS derrubam a conexão ao receber um arquivo de 0 byte.
+      - name: Tirar arquivos vazios do envio
+        run: find . -type f -empty -not -path './.git/*' -print -delete
+
       - name: Enviar por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
